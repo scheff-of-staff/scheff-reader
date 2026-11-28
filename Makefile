@@ -1,7 +1,7 @@
 VERSION ?= 0.4.2
 IMAGE   ?= ghcr.io/scheff-of-staff/scheff-reader
 
-.PHONY: build test vet check run image ship parity clean pii-scan
+.PHONY: build test vet check run image release ship parity clean pii-scan
 
 build:
 	go build -trimpath -o bin/scheff-reader ./cmd/scheff-reader
@@ -31,6 +31,11 @@ image:
 # set it once in the gitignored local.mk (`HOST = myserver`).
 PLATFORM ?= linux/amd64
 -include local.mk
+# Multi-arch image to the registry (needs `docker login ghcr.io`).
+release:
+	docker buildx build --platform linux/amd64,linux/arm64 \
+		-t $(IMAGE):$(VERSION) -t $(IMAGE):latest --push .
+
 ship:
 	@test -n "$(HOST)" || { echo "set HOST: make ship HOST=<server>, or HOST = <server> in local.mk"; exit 2; }
 	docker buildx build --platform $(PLATFORM) -t $(IMAGE):$(VERSION) --load .

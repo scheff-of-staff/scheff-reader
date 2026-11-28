@@ -124,12 +124,18 @@ As a container (how a Scheff host runs it):
 ```
 docker run --rm -p 127.0.0.1:8446:8446 --user 1000:1000 \
   -e READER_ROOT=/data -e READER_TOKEN="$(openssl rand -hex 24)" \
-  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.4.0
+  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.4.2
 ```
 
 Configuration is environment-only; see
 [config.example.env](config.example.env). Give the container a uid that
 can write the mounted folder.
+
+**Published images.** `ghcr.io/scheff-of-staff/scheff-reader` has amd64 and arm64
+builds of each release, so a server can pull instead of `make ship`.
+Maintainers publish with `make release VERSION=x.y.z` after
+`docker login ghcr.io` (a token with `write:packages`); it tags the
+version and `latest`.
 
 ## Security
 
