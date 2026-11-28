@@ -1,0 +1,3 @@
+# one URL per line
+https://example.org/old-discard
+https://example.org/beta

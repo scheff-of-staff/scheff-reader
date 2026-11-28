@@ -1,0 +1,201 @@
+{
+  "messages": [
+    {
+      "id": "nl-direct",
+      "threadId": "t-nl-direct",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "TLDR <Hello@TLDR.example>"
+          },
+          {
+            "name": "Subject",
+            "value": "Fwd: Re: TLDR Daily"
+          }
+        ],
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "body": {
+              "data": "cGxhaW4gZmFsbGJhY2s"
+            }
+          },
+          {
+            "mimeType": "text/html",
+            "body": {
+              "data": "PGh0bWw-PHN0eWxlPi54e308L3N0eWxlPjxib2R5PjxwPlRvcCA8YSBocmVmPSJodHRwczovL25ld3MuZXhhbXBsZS9vbmUiIGNsYXNzPSJsIj5TdG9yeSAmYW1wOyA8Yj5vbmU8L2I-PC9hPjwvcD48cD48YSBocmVmPSdodHRwczovL3RsZHIuZXhhbXBsZS93ZWIvMSc-VmlldyBvbmxpbmU8L2E-PC9wPjxkaXY-IFBsZW50eSBvZiBuZXdzbGV0dGVyIHRleHQgdG8gcGFzcyB0aGUgdHdvIGh1bmRyZWQgY2hhcmFjdGVyIGZsb29yLiAgUGxlbnR5IG9mIG5ld3NsZXR0ZXIgdGV4dCB0byBwYXNzIHRoZSB0d28gaHVuZHJlZCBjaGFyYWN0ZXIgZmxvb3IuICBQbGVudHkgb2YgbmV3c2xldHRlciB0ZXh0IHRvIHBhc3MgdGhlIHR3byBodW5kcmVkIGNoYXJhY3RlciBmbG9vci4gIFBsZW50eSBvZiBuZXdzbGV0dGVyIHRleHQgdG8gcGFzcyB0aGUgdHdvIGh1bmRyZWQgY2hhcmFjdGVyIGZsb29yLiA8L2Rpdj48c2NyaXB0PngoKTwvc2NyaXB0PjwvYm9keT48L2h0bWw-"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "nl-fwd",
+      "threadId": "t-nl-fwd",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Me <me@personal.example>"
+          },
+          {
+            "name": "Subject",
+            "value": "Fwd: Weekly"
+          }
+        ],
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "body": {
+              "data": "Tm90ZXMgZmlyc3QuCgotLS0tLS0tLS0tIEZvcndhcmRlZCBtZXNzYWdlIC0tLS0tLS0tLQpGcm9tOiBXcml0ZXIgPE5ld3NAU3ViLlN1YnN0YWNrLmV4YW1wbGU-CkRhdGU6IEZyaQoKIFBsZW50eSBvZiBuZXdzbGV0dGVyIHRleHQgdG8gcGFzcyB0aGUgdHdvIGh1bmRyZWQgY2hhcmFjdGVyIGZsb29yLiAgUGxlbnR5IG9mIG5ld3NsZXR0ZXIgdGV4dCB0byBwYXNzIHRoZSB0d28gaHVuZHJlZCBjaGFyYWN0ZXIgZmxvb3IuICBQbGVudHkgb2YgbmV3c2xldHRlciB0ZXh0IHRvIHBhc3MgdGhlIHR3byBodW5kcmVkIGNoYXJhY3RlciBmbG9vci4gIFBsZW50eSBvZiBuZXdzbGV0dGVyIHRleHQgdG8gcGFzcyB0aGUgdHdvIGh1bmRyZWQgY2hhcmFjdGVyIGZsb29yLiAKUmVhZCBpdCBvbiB0aGUgd2ViIChodHRwczovL3N1Yi5zdWJzdGFjay5leGFtcGxlL3Avd2Vla2x5KQ"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "nl-stranger",
+      "threadId": "t-nl-stranger",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Spam <spam@bad.example>"
+          },
+          {
+            "name": "Subject",
+            "value": "Buy now"
+          }
+        ],
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "body": {
+              "data": "IFBsZW50eSBvZiBuZXdzbGV0dGVyIHRleHQgdG8gcGFzcyB0aGUgdHdvIGh1bmRyZWQgY2hhcmFjdGVyIGZsb29yLiAgUGxlbnR5IG9mIG5ld3NsZXR0ZXIgdGV4dCB0byBwYXNzIHRoZSB0d28gaHVuZHJlZCBjaGFyYWN0ZXIgZmxvb3IuICBQbGVudHkgb2YgbmV3c2xldHRlciB0ZXh0IHRvIHBhc3MgdGhlIHR3byBodW5kcmVkIGNoYXJhY3RlciBmbG9vci4gIFBsZW50eSBvZiBuZXdzbGV0dGVyIHRleHQgdG8gcGFzcyB0aGUgdHdvIGh1bmRyZWQgY2hhcmFjdGVyIGZsb29yLiA"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "nl-short",
+      "threadId": "t-nl-short",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "TLDR <hello@tldr.example>"
+          },
+          {
+            "name": "Subject",
+            "value": "Tiny"
+          }
+        ],
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "body": {
+              "data": "dG9vIHNob3J0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "nl-llmfail",
+      "threadId": "t-nl-llmfail",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "TLDR <hello@tldr.example>"
+          },
+          {
+            "name": "Subject",
+            "value": "Broken"
+          }
+        ],
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "body": {
+              "data": "IFBsZW50eSBvZiBuZXdzbGV0dGVyIHRleHQgdG8gcGFzcyB0aGUgdHdvIGh1bmRyZWQgY2hhcmFjdGVyIGZsb29yLiAgUGxlbnR5IG9mIG5ld3NsZXR0ZXIgdGV4dCB0byBwYXNzIHRoZSB0d28gaHVuZHJlZCBjaGFyYWN0ZXIgZmxvb3IuICBQbGVudHkgb2YgbmV3c2xldHRlciB0ZXh0IHRvIHBhc3MgdGhlIHR3byBodW5kcmVkIGNoYXJhY3RlciBmbG9vci4gIFBsZW50eSBvZiBuZXdzbGV0dGVyIHRleHQgdG8gcGFzcyB0aGUgdHdvIGh1bmRyZWQgY2hhcmFjdGVyIGZsb29yLiA"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "llm": {
+    "TLDR Daily": {
+      "stories": [
+        {
+          "title": "Story one, rewritten",
+          "highlight": " What happened. Why it matters. ",
+          "url": "https://news.example/one).",
+          "score": 8.6,
+          "interest": "Security"
+        },
+        {
+          "title": "Linkless but good",
+          "highlight": "H2",
+          "url": "",
+          "score": 7,
+          "interest": "Not an interest"
+        },
+        {
+          "title": "Weak",
+          "highlight": "H3",
+          "url": "https://news.example/weak",
+          "score": 3,
+          "interest": "Space"
+        },
+        {
+          "title": "Seen before",
+          "highlight": "H4",
+          "url": "https://example.org/beta",
+          "score": 9,
+          "interest": "Space"
+        },
+        {
+          "title": "",
+          "highlight": "no title",
+          "url": "https://news.example/x",
+          "score": 9,
+          "interest": ""
+        },
+        {
+          "title": "Story one, rewritten",
+          "highlight": "same title again",
+          "url": "https://news.example/two",
+          "score": 12,
+          "interest": "AI safety"
+        },
+        {
+          "title": "Seventh is cut",
+          "highlight": "H7",
+          "url": "https://news.example/seven",
+          "score": 9,
+          "interest": ""
+        }
+      ]
+    },
+    "Weekly": {
+      "stories": [
+        {
+          "title": "Weekly lead",
+          "highlight": "Lead.",
+          "url": "",
+          "score": 6,
+          "interest": "Space"
+        }
+      ]
+    }
+  }
+}

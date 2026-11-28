@@ -1,0 +1,15 @@
+*.env
+.env
+!config.example.env
+*.out
+*.test
+.DS_Store
+.vscode/
+/bin/
+/scheff-reader
+example/
+node_modules/
+.pii-patterns
+
+# Local make settings (e.g. HOST for `make ship`); never committed.
+local.mk

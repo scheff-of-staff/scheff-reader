@@ -1,0 +1,42 @@
+{
+  "ids": {
+    "nl-direct": {
+      "at": "2026-11-22T10:00:00.000Z",
+      "sender": "hello@tldr.example",
+      "result": "included",
+      "stories": 6,
+      "added": 3,
+      "no_link": 0,
+      "duplicate": 1
+    },
+    "nl-fwd": {
+      "at": "2026-11-22T10:00:00.000Z",
+      "sender": "news@sub.substack.example",
+      "result": "included",
+      "stories": 1,
+      "added": 1,
+      "no_link": 0,
+      "duplicate": 0
+    },
+    "nl-stranger": {
+      "at": "2026-11-22T10:00:00.000Z",
+      "sender": "spam@bad.example",
+      "result": "skipped: sender not on newsletter_senders.md"
+    },
+    "nl-short": {
+      "at": "2026-11-22T10:00:00.000Z",
+      "sender": "hello@tldr.example",
+      "result": "skipped: empty body"
+    },
+    "nl-llmfail": {
+      "at": "2026-11-22T10:00:00.000Z",
+      "sender": "hello@tldr.example",
+      "result": "error: llm HTTP 500: upstream down"
+    },
+    "old-id": {
+      "at": "2026-11-01T00:00:00.000Z",
+      "sender": "x@y.example",
+      "result": "included"
+    }
+  }
+}

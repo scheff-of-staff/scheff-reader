@@ -1,0 +1,6 @@
+.git
+bin
+example
+*.env
+.env
+internal/store/testdata

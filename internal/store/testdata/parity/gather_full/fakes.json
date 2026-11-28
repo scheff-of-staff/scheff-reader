@@ -1,0 +1,211 @@
+{
+  "feeds": {
+    "https://feeds.example.org/rss.xml": "<?xml version=\"1.0\"?><rss version=\"2.0\"><channel><title>Feed</title>\n<item><title><![CDATA[Rocket &amp; launch <b>news</b>]]></title><link>https://news.example.org/rocket#utm</link><pubDate>Sat, 21 Nov 2026 08:00:00 GMT</pubDate><description><![CDATA[<p>A rocket &quot;flew&quot; &nbsp;today.</p>]]></description></item>\n<item><title>Old story</title><link>https://news.example.org/old</link><pubDate>Mon, 02 Nov 2026 08:00:00 GMT</pubDate><description>Too old</description></item>\n<item><title>Seen already</title><link>https://example.org/beta</link><pubDate>Sat, 21 Nov 2026 09:00:00 GMT</pubDate></item>\n<item><title>Undated item</title><link>https://news.example.org/undated</link><description>No date &lt;here&gt;</description></item>\n<item><title>Not http</title><link>ftp://news.example.org/x</link></item>\n</channel></rss>",
+    "https://feeds.example.org/atom.xml": "<?xml version=\"1.0\"?><feed xmlns=\"http://www.w3.org/2005/Atom\"><title>Atom</title>\n<entry><title type=\"html\">Collider upgrade</title><link rel=\"alternate\" href=\"https://atom.example.org/collider\"/><published>2026-11-21T12:00:00Z</published><summary>Bigger beams.</summary></entry>\n<entry><title>Quantum thing</title><link href=\"https://atom.example.org/quantum\"/><updated>2026-11-20T00:00:00Z</updated><content>Some content</content></entry>\n</feed>"
+  },
+  "web": {
+    "Security": {
+      "docs": [
+        {
+          "source": {
+            "provider": "tavily",
+            "url": "https://sec.example.org/a",
+            "via": "direct"
+          },
+          "title": "Sec A",
+          "mime": "text/html",
+          "text": "x",
+          "summary": "Summary of Sec A",
+          "people": [
+            "P1",
+            "P2"
+          ],
+          "published_at": "2026-11-20",
+          "weight": 0.95,
+          "validity": 0.9
+        },
+        {
+          "source": {
+            "provider": "tavily",
+            "url": "https://sec.example.org/b#frag",
+            "via": "direct"
+          },
+          "title": "Sec B",
+          "mime": "text/html",
+          "text": "x",
+          "summary": "Summary of Sec B",
+          "people": [],
+          "published_at": "",
+          "weight": 0.9,
+          "validity": 0.8
+        },
+        {
+          "source": {
+            "provider": "tavily",
+            "url": "https://sec.example.org/c",
+            "via": "direct"
+          },
+          "title": "Sec C",
+          "mime": "text/html",
+          "text": "x",
+          "summary": "Summary of Sec C",
+          "people": [],
+          "published_at": "",
+          "weight": 0.85,
+          "validity": 0.95
+        },
+        {
+          "source": {
+            "provider": "tavily",
+            "url": "https://sec.example.org/d",
+            "via": "wayback"
+          },
+          "title": "Sec D",
+          "mime": "text/html",
+          "text": "x",
+          "summary": "Summary of Sec D",
+          "people": [],
+          "published_at": "",
+          "weight": 0.8,
+          "validity": 0.99
+        },
+        {
+          "source": {
+            "provider": "tavily",
+            "url": "https://example.org/alpha",
+            "via": "direct"
+          },
+          "title": "Already seen",
+          "mime": "text/html",
+          "text": "x",
+          "summary": "Summary of Already seen",
+          "people": [],
+          "published_at": "",
+          "weight": 0.99,
+          "validity": 0.99
+        }
+      ],
+      "errors": [
+        {
+          "url": "https://sec.example.org/e",
+          "stage": "process",
+          "message": "score: model timeout"
+        },
+        {
+          "url": "https://sec.example.org/f",
+          "stage": "fetch",
+          "message": "HTTP 403"
+        }
+      ]
+    },
+    "AI safety": {
+      "docs": [
+        {
+          "source": {
+            "provider": "tavily",
+            "url": "https://ai.example.org/low",
+            "via": "direct"
+          },
+          "title": "Too weak",
+          "mime": "text/html",
+          "text": "x",
+          "summary": "Summary of Too weak",
+          "people": [],
+          "published_at": "",
+          "weight": 0.6,
+          "validity": 0.9
+        },
+        {
+          "source": {
+            "provider": "tavily",
+            "url": "https://ai.example.org/untitled",
+            "via": "direct"
+          },
+          "title": "",
+          "mime": "text/html",
+          "text": "x",
+          "summary": "Summary of ",
+          "people": [],
+          "published_at": "",
+          "weight": 0.7,
+          "validity": 0.4
+        }
+      ],
+      "errors": []
+    },
+    "Space": {
+      "docs": [
+        {
+          "source": {
+            "provider": "tavily",
+            "url": "https://news.example.org/rocket",
+            "via": "direct"
+          },
+          "title": "Rocket (web)",
+          "mime": "text/html",
+          "text": "x",
+          "summary": "Summary of Rocket (web)",
+          "people": [],
+          "published_at": "",
+          "weight": 0.95,
+          "validity": 0.7
+        }
+      ],
+      "errors": []
+    },
+    "Particle accelerators": {
+      "error": "forager HTTP 500: boom"
+    }
+  },
+  "seeds": {
+    "docs": [
+      {
+        "source": {
+          "provider": "seeds",
+          "url": "https://news.example.org/rocket",
+          "via": "direct"
+        },
+        "title": "Rocket (fetched)",
+        "mime": "text/html",
+        "text": "x",
+        "summary": "Summary of Rocket (fetched)",
+        "people": [
+          "Ann"
+        ],
+        "published_at": "2026-11-21",
+        "weight": 0.8,
+        "validity": 0.9
+      }
+    ],
+    "errors": []
+  },
+  "llm": {
+    "matches": [
+      {
+        "item": 1,
+        "interest": "Space",
+        "score": 8
+      },
+      {
+        "item": 2,
+        "interest": "Security",
+        "score": 6
+      },
+      {
+        "item": 3,
+        "interest": "Particle accelerators",
+        "score": "9"
+      },
+      {
+        "item": 4,
+        "interest": "Knitting",
+        "score": 10
+      },
+      {
+        "item": 9,
+        "interest": "Space",
+        "score": 10
+      }
+    ]
+  }
+}

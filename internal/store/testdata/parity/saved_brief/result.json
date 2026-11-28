@@ -1,0 +1,62 @@
+{
+  "returned": [
+    {
+      "persisted_count": 4,
+      "skipped_existing": 1,
+      "skipped_junk": 2,
+      "persisted": [
+        {
+          "url": "https://example.org/battery-paper",
+          "title": "The battery paper",
+          "filename": "2026-11-22-brief-the-battery-paper.md"
+        },
+        {
+          "url": "https://example.org/space-news",
+          "title": "Space , and again https //example.org/space news",
+          "filename": "2026-11-22-brief-space-and-again-https-example-org-space-news-1.md"
+        },
+        {
+          "url": "https://example.net/cafe",
+          "title": "\"Quotes\" \\ and café",
+          "filename": "2026-11-22-brief-quotes-and-cafe-2.md"
+        },
+        {
+          "url": "https://example.org/bare",
+          "title": "Brief link",
+          "filename": "2026-11-22-brief-brief-link-3.md"
+        }
+      ],
+      "brief_filename": "2026-11-22-brief.md"
+    }
+  ],
+  "requests": [
+    {
+      "url": "https://example.org/battery-paper",
+      "title": "The battery paper",
+      "source": "brief",
+      "source_brief": "2026-11-22-brief.md",
+      "reason": "- Read [The battery paper](https://example.org/battery-paper) before the call."
+    },
+    {
+      "url": "https://example.org/space-news",
+      "title": "Space , and again https //example.org/space news",
+      "source": "brief",
+      "source_brief": "2026-11-22-brief.md",
+      "reason": "- **Space**: https://example.org/space-news, and again https://example.org/space-news"
+    },
+    {
+      "url": "https://example.net/cafe",
+      "title": "\"Quotes\" \\ and café",
+      "source": "brief",
+      "source_brief": "2026-11-22-brief.md",
+      "reason": "- \"Quotes\" \\ and café https://example.net/cafe"
+    },
+    {
+      "url": "https://example.org/bare",
+      "title": "Brief link",
+      "source": "brief",
+      "source_brief": "2026-11-22-brief.md",
+      "reason": "- https://example.org/bare"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "returned": [
+    {
+      "written": "07_Reading/saved/2026-11-22-great-read-on-battery-chemistry.md",
+      "category": "link",
+      "filename": "2026-11-22-great-read-on-battery-chemistry.md",
+      "project_suggestion_type": "none",
+      "project_suggestion_slug": "",
+      "due": null,
+      "priority": null
+    },
+    {
+      "written": "07_Reading/saved/2026-11-22-example-com.md",
+      "category": "link",
+      "filename": "2026-11-22-example-com.md",
+      "project_suggestion_type": "none",
+      "project_suggestion_slug": "",
+      "due": null,
+      "priority": null
+    },
+    {
+      "written": "07_Reading/saved/2026-11-22-cafe-quoted-title.md",
+      "category": "link",
+      "filename": "2026-11-22-cafe-quoted-title.md",
+      "project_suggestion_type": "none",
+      "project_suggestion_slug": "",
+      "due": null,
+      "priority": null
+    },
+    {
+      "written": "07_Reading/saved/2026-11-22-two-links-and-https-example-org-second.md",
+      "category": "link",
+      "filename": "2026-11-22-two-links-and-https-example-org-second.md",
+      "project_suggestion_type": "none",
+      "project_suggestion_slug": "",
+      "due": null,
+      "priority": null
+    },
+    {
+      "written": "07_Reading/saved/2026-11-22-forwarded-find.md",
+      "category": "link",
+      "filename": "2026-11-22-forwarded-find.md",
+      "project_suggestion_type": "none",
+      "project_suggestion_slug": "",
+      "due": null,
+      "priority": null
+    }
+  ],
+  "requests": [
+    {
+      "url": "https://example.org/battery-chem",
+      "title": "Great read on battery chemistry",
+      "source": "capture",
+      "capture_source": "capture-webhook",
+      "source_email_id": "",
+      "original_text": "Great read on battery chemistry https://example.org/battery-chem."
+    },
+    {
+      "url": "https://example.com/only-a-link",
+      "title": "example.com",
+      "source": "capture",
+      "capture_source": "capture-webhook",
+      "source_email_id": "",
+      "original_text": "https://example.com/only-a-link"
+    },
+    {
+      "url": "https://example.net/x?y=1&z=2",
+      "title": "Café — \"quoted\" \\ title",
+      "source": "capture",
+      "capture_source": "capture-webhook",
+      "source_email_id": "",
+      "original_text": "Café — \"quoted\" \\ title: https://example.net/x?y=1&z=2)"
+    },
+    {
+      "url": "https://example.org/first",
+      "title": "Two links  and https://example.org/second",
+      "source": "capture",
+      "capture_source": "capture-webhook",
+      "source_email_id": "",
+      "original_text": "Two links https://example.org/first and https://example.org/second"
+    },
+    {
+      "url": "https://example.org/emailed",
+      "title": "Forwarded find",
+      "source": "capture",
+      "capture_source": "capture-email",
+      "source_email_id": "18c0ffee01",
+      "original_text": "Forwarded find https://example.org/emailed"
+    }
+  ]
+}

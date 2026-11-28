@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Saved — Scheff Reader</title>
+    <link rel="icon" href="/static/favicon.png">
+    <link rel="stylesheet" href="/static/tokens.css">
+    <style>
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-page-bg);
+            color: var(--color-text-main);
+            margin: 0;
+            min-height: 100vh;
+            line-height: 1.55;
+        }
+        header.site {
+            background: var(--color-nav-bg);
+            color: var(--color-nav-text);
+            padding: var(--space-4) var(--space-6);
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+        header.site img.logo { width: 36px; height: 36px; display: block; }
+        header.site h1 {
+            font-size: 1.125rem;
+            font-weight: var(--font-weight-heading);
+            margin: 0;
+            letter-spacing: 0.01em;
+        }
+        header.site nav { margin-left: auto; display: flex; gap: var(--space-4); font-size: 0.9rem; }
+        header.site nav a { color: var(--color-nav-text); text-decoration: none; opacity: 0.85; }
+        header.site nav a:hover { opacity: 1; text-decoration: underline; }
+        header.site nav a.current { opacity: 1; border-bottom: 2px solid var(--color-accent); padding-bottom: 2px; }
+
+        main {
+            max-width: var(--layout-max-content);
+            margin: 0 auto;
+            padding: var(--space-8) var(--space-6) var(--space-12);
+        }
+        p.breadcrumb {
+            color: var(--color-text-muted);
+            font-size: 0.9rem;
+            margin: 0 0 var(--space-3);
+        }
+        p.breadcrumb a { color: var(--color-accent); text-decoration: none; }
+        p.breadcrumb a:hover { text-decoration: underline; }
+
+        h1.page-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 500;
+            letter-spacing: -0.015em;
+            color: var(--color-primary);
+            margin: 0 0 var(--space-2);
+        }
+        p.page-hint {
+            color: var(--color-text-muted);
+            margin: 0 0 var(--space-6);
+            font-size: 0.95rem;
+        }
+
+        ul.saved-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+        li.saved-row {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-3) var(--space-4);
+            box-shadow: 0 1px 3px rgba(18, 44, 66, 0.06),
+                        0 1px 2px rgba(18, 44, 66, 0.04);
+        }
+        .saved-row-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+        }
+        a.saved-row-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            text-decoration: none;
+            line-height: 1.35;
+            flex: 1 1 20em;
+            min-width: 0;
+        }
+        a.saved-row-title:hover { text-decoration: underline; }
+        .saved-row-meta {
+            display: inline-flex;
+            gap: var(--space-2);
+            font-size: 0.78rem;
+            color: var(--color-text-muted);
+            font-family: var(--font-mono);
+            align-items: baseline;
+        }
+        .saved-row-meta .interest { color: var(--color-primary); }
+        .saved-row-meta .score {
+            padding: 1px 6px;
+            border-radius: var(--radius-sm);
+            background: var(--color-bg-sec);
+        }
+        .saved-row-source {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            margin-top: var(--space-1);
+            font-family: var(--font-mono);
+        }
+        .saved-row-source a { color: var(--color-text-muted); text-decoration: none; }
+        .saved-row-source a:hover { color: var(--color-primary); text-decoration: underline; }
+
+        /* Sender badge — newsletters carry a "From: TLDR" pill so the
+           operator can distinguish digest-saved / capture-routed /
+           newsletter-picked at a glance in one long list. Neutral
+           badge uses the existing bg-sec tone; the newsletter variant
+           borrows the accent hue to earn attention against a long
+           list. Both stay inside the tokens system. */
+        .saved-row-badge {
+            display: inline-block;
+            padding: 1px 8px;
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+            border-radius: var(--radius-sm);
+            background: var(--color-bg-sec);
+            color: var(--color-primary);
+            border: 1px solid var(--color-border);
+            margin-right: var(--space-2);
+        }
+        .saved-row-badge.newsletter {
+            background: var(--color-bg-base);
+            color: var(--color-accent-hover);
+            border-color: var(--color-accent);
+        }
+
+        /* One-line rationale under the title — italic, muted, small.
+           Populated from the LLM's `reason:` front matter (newsletter
+           picks only). Helps triage without opening the URL. */
+        p.saved-row-reason {
+            margin: var(--space-1) 0 0;
+            font-size: 0.85rem;
+            font-style: italic;
+            color: var(--color-text-secondary, var(--color-text-muted));
+            line-height: 1.4;
+        }
+
+        p.empty {
+            color: var(--color-text-muted);
+            font-style: italic;
+            padding: var(--space-6) 0;
+            text-align: center;
+        }
+
+        /* Unsave button — muted secondary, danger-tinted on hover.
+           Keeps triage-destructive actions from competing with the
+           primary Read ↗ affordance. */
+        form.unsave-form { display: inline; margin: 0; }
+        button.unsave {
+            font: inherit;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            background: var(--color-card-bg);
+            color: var(--color-text-muted);
+            cursor: pointer;
+            transition: color 150ms, background 150ms;
+        }
+        button.unsave:hover { color: #991b1b; background: rgba(153, 27, 27, 0.06); }
+
+        @media (max-width: 600px) {
+            main { padding: var(--space-6) var(--space-4); }
+        }
+        header.site nav { align-items: center; }
+        header.site nav form.signout { margin: 0; }
+        header.site nav form.signout button { font: inherit; background: none; border: 0; padding: 0; color: var(--color-nav-text); opacity: 0.85; cursor: pointer; }
+        header.site nav form.signout button:hover { opacity: 1; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header class="site">
+        <img class="logo" src="/static/logo.png" alt="">
+        <h1>Scheff Reader</h1>
+        <nav>
+            <a href="/">Queue</a>
+            <a href="/saved" class="current">Saved</a>
+            {{if homeURL}}<a href="{{homeURL}}" class="nav-external" title="Back to the Scheff of Staff dashboard">Scheff ↗</a>{{end}}
+            {{if .Auth}}<form method="post" action="/logout" class="signout"><button type="submit">Sign out</button></form>{{end}}
+        </nav>
+    </header>
+    <main>
+        <p class="breadcrumb"><a href="/">Reading</a> / Saved bucket</p>
+        <h1 class="page-title">Saved bucket</h1>
+        <p class="page-hint">
+            Items you've flagged from a daily reading digest as "worth coming back to." Sorted newest first.
+            {{if gt .Total 0}}<strong>{{.Total}}</strong> item{{if ne .Total 1}}s{{end}} in the bucket.{{end}}
+        </p>
+
+        {{if .SavedItems}}
+        <ul class="saved-list">
+            {{range .SavedItems}}
+            <li class="saved-row" data-saved-path="{{.RelPath}}">
+                <div class="saved-row-head">
+                    <a class="saved-row-title" href="{{.URL}}" target="_blank" rel="noopener noreferrer" title="Open the article in a new tab">{{.Title}} ↗</a>
+                    <span class="saved-row-meta">
+                        {{if eq .Source "newsletter"}}<span class="saved-row-badge newsletter" title="Extracted from a forwarded newsletter">{{if .SenderLabel}}{{.SenderLabel}}{{else}}newsletter{{end}}</span>{{end}}
+                        {{if .Interest}}<span class="interest">{{.Interest}}</span>{{end}}
+                        {{if gt .Score 0}}<span class="score">{{.Score}}/10</span>{{end}}
+                        <span>{{.SavedAt}}</span>
+                        <form class="unsave-form"
+                              hx-post="/api/unsave"
+                              hx-target="closest .saved-row"
+                              hx-swap="outerHTML"
+                              hx-confirm="Unsave this item? The saved file is deleted and the source digest is updated.">
+                            <input type="hidden" name="saved_path" value="{{.RelPath}}">
+                            <button type="submit" class="unsave" title="Delete the saved file and remove the URL from the source digest's saved list">Unsave</button>
+                        </form>
+                    </span>
+                </div>
+                {{if .Reason}}<p class="saved-row-reason">{{.Reason}}</p>{{end}}
+                {{if .SourceDigest}}
+                <p class="saved-row-source">From {{.SourceDigest}}</p>
+                {{end}}
+            </li>
+            {{end}}
+        </ul>
+        {{else}}
+        <p class="empty">Nothing saved yet. Hit <strong>Save later</strong> on any item in the daily digest on the <a href="/">Reading</a> queue.</p>
+        {{end}}
+    </main>
+</body>
+</html>

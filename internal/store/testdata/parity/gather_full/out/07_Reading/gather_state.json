@@ -1,0 +1,18 @@
+{
+  "legacy_imported": "2026-11-16T02:54:51.117Z",
+  "last_run": "2026-11-22T10:00:00.000Z",
+  "last_stats": {
+    "aged": 1,
+    "imported": 0,
+    "web_candidates": 8,
+    "rss_candidates": 4,
+    "rss_matched": 2,
+    "added": 6,
+    "errors": [
+      "web Security: score: model timeout",
+      "web Particle accelerators: forager HTTP 500: boom",
+      "feed https://feeds.example.org/missing.xml: HTTP 404"
+    ],
+    "interests_searched": 4
+  }
+}

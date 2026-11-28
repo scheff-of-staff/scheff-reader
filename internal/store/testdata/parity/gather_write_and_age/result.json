@@ -1,0 +1,108 @@
+{
+  "aged": 1,
+  "interests": [
+    "Security",
+    "AI safety",
+    "Space",
+    "Particle accelerators"
+  ],
+  "feeds": [
+    "https://feeds.example.org/a.xml",
+    "https://feeds.example.org/b.xml",
+    "https://feeds.example.org/c?points=250   # trailing comment"
+  ],
+  "seen": [
+    "https://example.org/alpha",
+    "https://example.org/beta",
+    "https://example.org/delta",
+    "https://example.org/gamma",
+    "https://example.org/gamma-queue",
+    "https://example.org/new-four",
+    "https://example.org/new-one",
+    "https://example.org/new-three",
+    "https://example.org/new-two",
+    "https://example.org/old-discard"
+  ],
+  "slugs": [
+    [
+      "",
+      "item"
+    ],
+    [
+      "   ",
+      "item"
+    ],
+    [
+      "Hello, World!",
+      "hello-world"
+    ],
+    [
+      "Café Déjà Vu",
+      "cafe-deja-vu"
+    ],
+    [
+      "Straße & Æsir øre",
+      "stra-e-sir-re"
+    ],
+    [
+      "Ｆｕｌｌｗｉｄｔｈ ＡＢＣ １２３",
+      "fullwidth-abc-123"
+    ],
+    [
+      "ﬁnance ﬂow",
+      "finance-flow"
+    ],
+    [
+      "Tiếng Việt có dấu",
+      "tieng-viet-co-dau"
+    ],
+    [
+      "½ price — ① deal",
+      "1-2-price-1-deal"
+    ],
+    [
+      "İstanbul ŞİŞLİ",
+      "istanbul-sisli"
+    ],
+    [
+      "naïve coöperation",
+      "naive-cooperation"
+    ],
+    [
+      "日本語のタイトル",
+      "item"
+    ],
+    [
+      "Ελληνικά",
+      "item"
+    ],
+    [
+      "emoji 🚀 launch",
+      "emoji-launch"
+    ],
+    [
+      "---dashes---",
+      "dashes"
+    ],
+    [
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yz",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-"
+    ],
+    [
+      "Quote \"this\" \\ that",
+      "quote-this-that"
+    ],
+    [
+      "Tab\there\nnewline",
+      "tab-here-newline"
+    ],
+    [
+      "Ångström Ōsaka Łódź",
+      "angstrom-osaka-odz"
+    ]
+  ]
+}

@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reading — Scheff Reader</title>
+    <link rel="icon" href="/static/favicon.png">
+    <link rel="stylesheet" href="/static/tokens.css">
+    <style>
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-page-bg);
+            color: var(--color-text-main);
+            margin: 0;
+            min-height: 100vh;
+            line-height: 1.55;
+        }
+        header.site {
+            background: var(--color-nav-bg);
+            color: var(--color-nav-text);
+            padding: var(--space-4) var(--space-6);
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+        header.site img.logo { width: 36px; height: 36px; display: block; }
+        header.site h1 {
+            font-size: 1.125rem;
+            font-weight: var(--font-weight-heading);
+            margin: 0;
+            letter-spacing: 0.01em;
+        }
+        header.site nav { margin-left: auto; display: flex; gap: var(--space-4); font-size: 0.9rem; }
+        header.site nav a { color: var(--color-nav-text); text-decoration: none; opacity: 0.85; }
+        header.site nav a:hover { opacity: 1; text-decoration: underline; }
+        header.site nav a.current { opacity: 1; border-bottom: 2px solid var(--color-accent); padding-bottom: 2px; }
+
+        main {
+            max-width: var(--layout-max-content);
+            margin: 0 auto;
+            padding: var(--space-8) var(--space-6) var(--space-12);
+        }
+        h1.page-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 500;
+            letter-spacing: -0.015em;
+            color: var(--color-primary);
+            margin: 0 0 var(--space-2);
+        }
+        p.page-hint {
+            color: var(--color-text-muted);
+            margin: 0 0 var(--space-6);
+            font-size: 0.95rem;
+        }
+
+        /* Reading card — the editorial anchor of the page. Generous
+           padding, generous header→items break, moderate between
+           items, tight within a single item. Rhythm: 24 → 16 → 8. */
+        section.reading-card {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-6) var(--space-8);
+            margin-bottom: var(--space-12);
+            box-shadow: var(--shadow-card);
+        }
+        section.reading-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+            padding-bottom: var(--space-4);
+            border-bottom: 1px solid var(--color-border);
+        }
+        section.reading-card .card-header h2 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 500;
+            letter-spacing: -0.015em;
+            color: var(--color-primary);
+            margin: 0;
+            line-height: 1.15;
+        }
+        .reading-meta {
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            font-family: var(--font-mono);
+            letter-spacing: 0.01em;
+        }
+        ul.reading-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-6);
+        }
+        li.reading-item {
+            border-top: 1px solid var(--color-border);
+            padding-top: var(--space-5);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+        li.reading-item:first-child { border-top: none; padding-top: 0; }
+        li.reading-item.saved { opacity: 0.65; }
+        .reading-item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+        }
+        .reading-item-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            line-height: 1.3;
+            margin: 0;
+            flex: 1 1 20em;
+            min-width: 0;
+        }
+        .reading-item-meta {
+            display: inline-flex;
+            gap: var(--space-2);
+            align-items: baseline;
+            font-size: 0.78rem;
+        }
+        .reading-interest {
+            color: var(--color-text-muted);
+            font-family: var(--font-mono);
+        }
+        .reading-score {
+            font-family: var(--font-mono);
+            padding: 1px 6px;
+            border-radius: var(--radius-sm);
+            background: var(--color-bg-sec);
+            color: var(--color-text-muted);
+        }
+        ul.reading-bullets {
+            margin: 0;
+            padding-left: 1.4em;
+            font-size: 0.9rem;
+            color: var(--color-text-main);
+            line-height: 1.5;
+        }
+        ul.reading-bullets li { margin: 0.15em 0; }
+        .reading-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            align-items: center;
+        }
+        .reading-actions form { display: inline-flex; gap: var(--space-2); margin: 0; }
+        .reading-actions .btn {
+            font: inherit;
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--color-border);
+            background: var(--color-card-bg);
+            color: var(--color-text-main);
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 150ms, color 150ms;
+        }
+        .reading-actions .btn:hover { background: var(--color-bg-sec); }
+        .reading-actions .btn.read {
+            background: var(--color-accent);
+            color: #fff;
+            border-color: var(--color-accent);
+        }
+        .reading-actions .btn.read:hover { background: var(--color-accent-hover); }
+        .reading-actions .btn.discard { color: var(--color-text-muted); }
+        .reading-actions .btn.discard:hover { color: #991b1b; }
+        .reading-actions .saved-badge {
+            font-size: 0.78rem;
+            color: #14532d;
+            background: #dcfce7;
+            padding: 3px 10px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+        }
+        .reading-empty {
+            color: var(--color-text-muted);
+            font-style: italic;
+            margin: var(--space-3) 0 0;
+        }
+        /* Add-interest form is a secondary action inside the reading
+           card. Sits well below the items with a clear separator so
+           it doesn't feel adjacent to the last item's actions. */
+        form.reading-add-interest {
+            display: flex;
+            gap: var(--space-2);
+            align-items: end;
+            margin-top: var(--space-8);
+            padding-top: var(--space-4);
+            border-top: 1px solid var(--color-border);
+            font-size: 0.9rem;
+        }
+        form.reading-add-interest label {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            color: var(--color-text-muted);
+            font-size: 0.85rem;
+        }
+        form.reading-add-interest input[type="text"] {
+            font: inherit;
+            padding: 6px 10px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            background: var(--color-card-bg);
+            color: var(--color-text-main);
+        }
+        form.reading-add-interest input[type="text"]:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(18, 44, 66, 0.12);
+        }
+        form.reading-add-interest button {
+            font: inherit;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--color-primary);
+            color: #fff;
+            cursor: pointer;
+        }
+        form.reading-add-interest button:hover { background: #1e3a5f; }
+        .reading-add-interest-result { font-size: 0.85rem; }
+
+        /* Saved-bucket card — a compact list, deliberately denser
+           than the reading card. It's a queue, not a reading surface.
+           Rhythm: --space-4 card padding, --space-4 header→list,
+           tight --space-3 vertical per row. */
+        section.saved-bucket-card {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-4) var(--space-5);
+            margin-bottom: var(--space-8);
+            box-shadow: var(--shadow-card);
+        }
+        .saved-bucket-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: var(--space-4);
+        }
+        .saved-bucket-card .card-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin: 0;
+        }
+        .saved-bucket-card .saved-total {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--color-text-muted);
+            font-family: var(--font-mono);
+            margin-left: var(--space-2);
+        }
+        .saved-bucket-card a.saved-viewall {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            text-decoration: none;
+        }
+        .saved-bucket-card a.saved-viewall:hover { color: var(--color-primary); text-decoration: underline; }
+        ul.saved-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        li.saved-item {
+            padding: var(--space-3) 0;
+            border-top: 1px solid var(--color-border);
+        }
+        li.saved-item:first-child { border-top: none; padding-top: 0; }
+        li.saved-item:last-child { padding-bottom: 0; }
+        .saved-item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+        }
+        a.saved-item-title {
+            font-size: 0.95rem;
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 500;
+            flex: 1 1 20em;
+            min-width: 0;
+        }
+        a.saved-item-title:hover { text-decoration: underline; }
+        .saved-item-meta {
+            display: inline-flex;
+            gap: var(--space-2);
+            font-size: 0.78rem;
+            color: var(--color-text-muted);
+        }
+        .saved-interest { font-family: var(--font-mono); }
+
+        p.no-digest {
+            color: var(--color-text-muted);
+            font-style: italic;
+            padding: var(--space-6) 0;
+            text-align: center;
+            background: var(--color-card-bg);
+            border: 1px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-6);
+        }
+
+        /* Interests card — quietest of the three sections. Collapsible
+           because a real interests list can be 50+ topics. Padding
+           tighter than saved-bucket, chips get a subtle border to
+           read as "objects" rather than fills. */
+        section.interests-card {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-3) var(--space-5);
+            box-shadow: var(--shadow-card);
+        }
+        section.interests-card > summary,
+        section.interests-card details > summary {
+            cursor: pointer;
+            list-style: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--color-primary);
+            padding: var(--space-2) 0;
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-2);
+        }
+        section.interests-card details > summary::-webkit-details-marker { display: none; }
+        section.interests-card details > summary::before {
+            content: "▸";
+            color: var(--color-text-muted);
+            width: 1em;
+        }
+        section.interests-card details[open] > summary::before { content: "▾"; }
+        section.interests-card details[open] > summary { margin-bottom: var(--space-3); }
+        section.interests-card .interests-count {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: var(--color-text-muted);
+        }
+        ul.interests-list {
+            list-style: none;
+            padding: 0 0 var(--space-3);
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        li.interest-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            padding: 3px 3px 3px 10px;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            color: var(--color-text-main);
+            transition: border-color 150ms, background 150ms;
+        }
+        li.interest-row:hover {
+            background: var(--color-bg-sec);
+            border-color: var(--color-text-muted);
+        }
+        li.interest-row form { display: inline-flex; margin: 0; }
+        li.interest-row button.remove {
+            font: inherit;
+            font-size: 0.85rem;
+            width: 20px;
+            height: 20px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-muted);
+            border-radius: 50%;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0;
+        }
+        li.interest-row button.remove:hover {
+            background: rgba(153, 27, 27, 0.12);
+            color: #991b1b;
+        }
+        p.interests-empty {
+            color: var(--color-text-muted);
+            font-style: italic;
+            margin: 0 0 var(--space-3);
+            font-size: 0.9rem;
+        }
+
+        /* Unsave button on saved-bucket rows */
+        .saved-item-actions {
+            display: inline-flex;
+            gap: var(--space-2);
+            align-items: center;
+        }
+        button.unsave {
+            font: inherit;
+            font-size: 0.78rem;
+            padding: 2px 8px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            background: var(--color-card-bg);
+            color: var(--color-text-muted);
+            cursor: pointer;
+            transition: color 150ms, background 150ms;
+        }
+        button.unsave:hover { color: #991b1b; background: rgba(153, 27, 27, 0.06); }
+        .saved-item form { display: inline; margin: 0; }
+
+        @media (max-width: 600px) {
+            main { padding: var(--space-6) var(--space-4); }
+        }
+
+        /* Reading queue (docs/reading.md). Flat list, card per item; the
+           source pill tells web / rss / newsletter / capture apart at a
+           glance. Actions sit last and quiet; Save is the one primary. */
+        .gather-meta { display: block; margin-top: var(--space-2); font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-text-muted); }
+        .q-section { margin: 0 0 var(--space-12); }
+        .q-heading { font-family: var(--font-display); font-size: 1.4rem; font-weight: 500; color: var(--color-primary); margin: 0 0 var(--space-4); }
+        .q-count { font-family: var(--font-mono); font-size: 0.8rem; color: var(--color-text-muted); margin-left: var(--space-2); }
+        ul.q-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+        li.q-item { background: var(--color-card-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4) var(--space-6); box-shadow: var(--shadow-card); }
+        li.q-item.q-gone { padding: var(--space-2) var(--space-4); font-size: 0.85rem; color: var(--color-text-muted); box-shadow: none; background: var(--color-bg-base); }
+        .q-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2) var(--space-3); }
+        a.q-title { flex: 1 1 22em; min-width: 0; font-weight: 600; font-size: 1.02rem; line-height: 1.35; color: var(--color-primary); text-decoration: none; }
+        a.q-title:hover { color: var(--color-accent-hover); text-decoration: underline; }
+        .q-meta { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-text-muted); }
+        .q-source { padding: 1px 7px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-bg-sec); color: var(--color-primary); text-transform: lowercase; }
+        .q-source.web { border-color: var(--color-accent); background: var(--color-bg-base); color: var(--color-accent-hover); }
+        .q-score { padding: 1px 6px; border-radius: var(--radius-sm); background: var(--color-bg-sec); }
+        .q-summary { margin: var(--space-2) 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--color-text-main); }
+        ul.q-bullets { margin: var(--space-2) 0 0; padding-left: 1.3em; font-size: 0.88rem; }
+        .q-people { margin: var(--space-1) 0 0; font-size: 0.78rem; color: var(--color-text-muted); font-style: italic; }
+        .q-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+        .q-btn { font: inherit; font-size: 0.8rem; padding: 3px 12px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-card-bg); color: var(--color-text-main); cursor: pointer; }
+        .q-btn:hover { background: var(--color-bg-sec); }
+        .q-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+        .q-btn.save { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-text-light); }
+        .q-btn.save:hover { background: var(--color-accent-hover); }
+        .q-btn.discard { color: var(--color-text-muted); }
+        .gather-now form { display: inline-flex; gap: var(--space-2); align-items: center; margin: var(--space-2) 0 0; }
+        .gather-now .form-result { font-size: 0.85rem; }
+        header.site nav { align-items: center; }
+        header.site nav form.signout { margin: 0; }
+        header.site nav form.signout button { font: inherit; background: none; border: 0; padding: 0; color: var(--color-nav-text); opacity: 0.85; cursor: pointer; }
+        header.site nav form.signout button:hover { opacity: 1; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header class="site">
+        <img class="logo" src="/static/logo.png" alt="">
+        <h1>Scheff Reader</h1>
+        <nav>
+            <a href="/" class="current">Queue</a>
+            <a href="/saved">Saved</a>
+            {{if homeURL}}<a href="{{homeURL}}" class="nav-external" title="Back to the Scheff of Staff dashboard">Scheff ↗</a>{{end}}
+            {{if .Auth}}<form method="post" action="/logout" class="signout"><button type="submit">Sign out</button></form>{{end}}
+        </nav>
+    </header>
+    <main>
+        <h1 class="page-title">Reading</h1>
+        <p class="page-hint">
+            Your rolling reading queue. Each morning adds the day's best picks from web search on your interests and your feeds;
+            nothing disappears until you <strong>Save</strong> it to your library, mark it <strong>Done</strong>, or <strong>Discard</strong> it.
+            Untouched items move to the archive after 14 days.
+            {{if .GatherAgo}}<span class="gather-meta">Last gather {{.GatherAgo}} · {{.Gather.Added}} added{{if .Gather.Aged}} · {{.Gather.Aged}} aged out{{end}}{{if .Gather.Errors}} · <span title="{{range .Gather.Errors}}{{.}}&#10;{{end}}">{{len .Gather.Errors}} warning{{if ne (len .Gather.Errors) 1}}s{{end}}</span>{{end}}</span>{{else}}<span class="gather-meta">The nightly gather hasn't run yet (it runs each morning).</span>{{end}}
+            {{if .CanGather}}<span class="gather-now">{{if .Gathering}}<span class="gather-meta">A gather is running now; refresh in a minute or two.</span>{{else}}<form hx-post="/api/gather" hx-target="find .gather-result" hx-swap="innerHTML"><button type="submit" class="q-btn" title="Run the gather now instead of waiting for the morning: web search on your interests, plus your feeds">Gather now</button><span class="gather-result"></span></form>{{end}}</span>{{end}}
+        </p>
+
+        <section class="q-section">
+            <h2 class="q-heading">New today <span class="q-count">{{len .NewToday}}</span></h2>
+            {{if .NewToday}}
+            <ul class="q-list">{{range .NewToday}}{{template "queue-item" .}}{{end}}</ul>
+            {{else}}
+            <p class="reading-empty">Nothing new in the last 24 hours.</p>
+            {{end}}
+        </section>
+
+        <section class="q-section">
+            <h2 class="q-heading">Your queue <span class="q-count">{{len .Queue}}</span></h2>
+            {{if .Queue}}
+            <ul class="q-list">{{range .Queue}}{{template "queue-item" .}}{{end}}</ul>
+            {{else}}
+            <p class="reading-empty">Queue's clear.</p>
+            {{end}}
+        </section>
+
+        {{define "queue-item"}}
+        <li class="q-item" data-path="{{.RelPath}}">
+            <div class="q-head">
+                <a class="q-title" href="{{.URL}}" target="_blank" rel="noopener noreferrer" title="Open the source in a new tab">{{.Title}} ↗</a>
+                <span class="q-meta">
+                    <span class="q-source {{.Source}}" title="Where this came from">{{.Source}}</span>
+                    {{if .Interest}}<span class="q-interest" title="Which of your interests it matched">{{.Interest}}</span>{{end}}
+                    {{if .Score}}<span class="q-score" title="Relevance to that interest, 0–10">{{.Score}}/10</span>{{end}}
+                    <span class="q-added">{{.Added}}</span>
+                </span>
+            </div>
+            {{if .Summary}}<p class="q-summary">{{.Summary}}</p>{{end}}
+            {{if .Bullets}}<ul class="q-bullets">{{range .Bullets}}<li>{{.}}</li>{{end}}</ul>{{end}}
+            {{if .People}}<p class="q-people">{{range $i, $p := .People}}{{if $i}}, {{end}}{{$p}}{{end}}</p>{{end}}
+            <form class="q-actions" hx-post="/api/item" hx-target="closest .q-item" hx-swap="outerHTML">
+                <input type="hidden" name="item_path" value="{{.RelPath}}">
+                <button type="submit" name="action" value="save" class="q-btn save" title="Keep it: moves to your permanent library">Save</button>
+                <button type="submit" name="action" value="done" class="q-btn" title="Read it, don't need to keep it: moves to the archive">Done</button>
+                <button type="submit" name="action" value="discard" class="q-btn discard" title="Not interested: archived and never suggested again">Discard</button>
+            </form>
+        </li>
+        {{end}}
+
+        <section class="reading-card">
+            <div class="card-header">
+                <h2>Add an interest</h2>
+            </div>
+            <form class="reading-add-interest"
+                  hx-post="/api/interests-add"
+                  hx-target=".reading-add-interest-result"
+                  hx-swap="innerHTML">
+                <label>
+                    Each interest is searched on the web every night
+                    <input type="text" name="topic" placeholder="e.g. Particle accelerator design" required maxlength="200" autocomplete="off">
+                </label>
+                <button type="submit">Add</button>
+                <span class="reading-add-interest-result" aria-live="polite"></span>
+            </form>
+        </section>
+
+        {{if .SavedItems}}
+        <section class="saved-bucket-card">
+            <div class="card-header">
+                <h2>Saved bucket <span class="saved-total">{{.SavedTotal}}</span></h2>
+                <a class="saved-viewall" href="/saved">View all →</a>
+            </div>
+            <ul class="saved-items">
+                {{range .SavedItems}}
+                <li class="saved-item" data-saved-path="{{.RelPath}}">
+                    <div class="saved-item-head">
+                        <a class="saved-item-title" href="{{.URL}}" target="_blank" rel="noopener noreferrer" title="Open the article in a new tab">{{.Title}} ↗</a>
+                        <span class="saved-item-actions">
+                            <span class="saved-item-meta">
+                                <span class="saved-interest">{{.Interest}}</span>
+                                <span class="saved-when">{{.SavedAt}}</span>
+                            </span>
+                            <form hx-post="/api/unsave"
+                                  hx-target="closest .saved-item"
+                                  hx-swap="outerHTML"
+                                  hx-confirm="Unsave this item? The saved file is deleted and the source digest is updated.">
+                                <input type="hidden" name="saved_path" value="{{.RelPath}}">
+                                <button type="submit" class="unsave" title="Delete the saved file and remove the URL from the source digest's saved list">Unsave</button>
+                            </form>
+                        </span>
+                    </div>
+                </li>
+                {{end}}
+            </ul>
+        </section>
+        {{end}}
+
+        <section class="interests-card">
+            <details>
+                <summary>
+                    Manage interests
+                    {{if .Interests}}<span class="interests-count">{{len .Interests}}</span>{{end}}
+                </summary>
+                {{if .Interests}}
+                <ul class="interests-list">
+                    {{range .Interests}}
+                    <li class="interest-row" data-topic="{{.}}">
+                        <span>{{.}}</span>
+                        <form hx-post="/api/interests-remove"
+                              hx-target="closest .interest-row"
+                              hx-swap="outerHTML"
+                              hx-confirm="Remove &quot;{{.}}&quot; from your reading interests?">
+                            <input type="hidden" name="topic" value="{{.}}">
+                            <button type="submit" class="remove" title="Remove this interest (won't appear in tomorrow's digest filter)" aria-label="Remove {{.}}">✕</button>
+                        </form>
+                    </li>
+                    {{end}}
+                </ul>
+                {{else}}
+                <p class="interests-empty">No interests defined yet. Add one above so tomorrow's digest has something to filter for.</p>
+                {{end}}
+            </details>
+        </section>
+    </main>
+    <script src="/static/htmx.min.js"></script>
+</body>
+</html>
