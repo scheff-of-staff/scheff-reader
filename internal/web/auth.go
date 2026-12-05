@@ -96,6 +96,15 @@ func (a *auth) middleware(next http.Handler) http.Handler {
 			http.Redirect(w, r, "/login?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
 			return
 		}
+		// An htmx action after the session expired: send the page to
+		// the sign-in form instead of failing silently.
+		if r.Header.Get("HX-Request") == "true" {
+			next := "/"
+			if u, err := url.Parse(r.Header.Get("HX-Current-URL")); err == nil && u.Path != "" {
+				next = safeNext(u.Path)
+			}
+			w.Header().Set("HX-Redirect", "/login?next="+url.QueryEscape(next))
+		}
 		http.Error(w, "sign in required", http.StatusUnauthorized)
 	})
 }

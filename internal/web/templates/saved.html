@@ -183,6 +183,12 @@
         header.site nav form.signout { margin: 0; }
         header.site nav form.signout button { font: inherit; background: none; border: 0; padding: 0; color: var(--color-nav-text); opacity: 0.85; cursor: pointer; }
         header.site nav form.signout button:hover { opacity: 1; text-decoration: underline; }
+        /* Messages from in-place actions: next to the control. */
+        .form-result { display: inline-block; font-size: 0.85rem; }
+        .form-result.ok { color: var(--color-primary); }
+        .form-result.err { color: var(--color-accent-hover); }
+        .q-status:empty { display: none; }
+        .q-status { flex-basis: 100%; }
     </style>
 </head>
 <body>
@@ -201,7 +207,7 @@
         <h1 class="page-title">Saved bucket</h1>
         <p class="page-hint">
             Items you've flagged from a daily reading digest as "worth coming back to." Sorted newest first.
-            {{if gt .Total 0}}<strong>{{.Total}}</strong> item{{if ne .Total 1}}s{{end}} in the bucket.{{end}}
+            {{if gt .Total 0}}<strong id="saved-total">{{.Total}}</strong> item{{if ne .Total 1}}s{{end}} in the bucket.{{end}}
         </p>
 
         {{if .SavedItems}}
@@ -216,12 +222,15 @@
                         {{if gt .Score 0}}<span class="score">{{.Score}}/10</span>{{end}}
                         <span>{{.SavedAt}}</span>
                         <form class="unsave-form"
+                              method="post" action="/api/unsave"
                               hx-post="/api/unsave"
                               hx-target="closest .saved-row"
                               hx-swap="outerHTML"
                               hx-confirm="Unsave this item? The saved file is deleted and the source digest is updated.">
                             <input type="hidden" name="saved_path" value="{{.RelPath}}">
+                            <input type="hidden" name="back" value="/saved">
                             <button type="submit" class="unsave" title="Delete the saved file and remove the URL from the source digest's saved list">Unsave</button>
+                            <span class="q-status" role="status"></span>
                         </form>
                     </span>
                 </div>
@@ -236,5 +245,16 @@
         <p class="empty">Nothing saved yet. Hit <strong>Save later</strong> on any item in the daily digest on the <a href="/">Reading</a> queue.</p>
         {{end}}
     </main>
+    <script src="/static/htmx.min.js"></script>
+    <script>
+        // Row actions send the counts they changed in an HX-Trigger
+        // header; write each into the element with that id.
+        document.body.addEventListener('counts-changed', function (e) {
+            Object.keys(e.detail || {}).forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el && typeof e.detail[id] === 'number') el.textContent = e.detail[id];
+            });
+        });
+    </script>
 </body>
 </html>
