@@ -468,6 +468,7 @@
         .q-status { flex-basis: 100%; }
         ul.interests-list:has(li) + .interests-empty { display: none; }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
     <header class="site">
@@ -486,7 +487,7 @@
             Your rolling reading queue. Each morning adds the day's best picks from web search on your interests and your feeds;
             nothing disappears until you <strong>Save</strong> it to your library, mark it <strong>Done</strong>, or <strong>Discard</strong> it.
             Untouched items move to the archive after 14 days.
-            {{if .GatherAgo}}<span class="gather-meta">Last gather {{.GatherAgo}} · {{.Gather.Added}} added{{if .Gather.Aged}} · {{.Gather.Aged}} aged out{{end}}{{if .Gather.Errors}} · <span title="{{range .Gather.Errors}}{{.}}&#10;{{end}}">{{len .Gather.Errors}} warning{{if ne (len .Gather.Errors) 1}}s{{end}}</span>{{end}}</span>{{else}}<span class="gather-meta">The nightly gather hasn't run yet (it runs each morning).</span>{{end}}
+            {{if .GatherAgo}}<span class="gather-meta">Last gather {{.GatherAgo}} · {{.Gather.Added}} added{{if .Gather.Aged}} · {{.Gather.Aged}} aged out{{end}}{{if .Gather.Errors}} · <details class="gather-warnings"><summary>{{len .Gather.Errors}} warning{{if ne (len .Gather.Errors) 1}}s{{end}}</summary><ul>{{range .Gather.Errors}}<li>{{.}}</li>{{end}}</ul></details>{{end}}</span>{{else}}<span class="gather-meta">The nightly gather hasn't run yet (it runs each morning).</span>{{end}}
             {{if .CanGather}}<div class="gather-now">{{if .Gathering}}<span class="gather-result"><span class="gather-poll" role="status" hx-get="/api/gather-state" hx-trigger="load delay:4s" hx-target="this" hx-swap="outerHTML"><span class="form-result ok">A gather is running; its new items show up here when it's done.</span></span></span>{{else}}<form method="post" action="/api/gather" hx-post="/api/gather" hx-target="find .gather-result" hx-swap="innerHTML"><button type="submit" class="q-btn" title="Run the gather now instead of waiting for the morning: web search on your interests, plus your feeds">Gather now</button><span class="gather-result"></span></form>{{end}}</div>{{end}}
         </div>
 
