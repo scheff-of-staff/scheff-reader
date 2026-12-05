@@ -1,9 +1,11 @@
 package web
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"html/template"
+	"io"
 	"log"
 	"net/http"
 	"regexp"
@@ -142,36 +144,50 @@ var actionVerbs = map[store.Action]string{
 }
 
 // handleItem applies Save / Done / Discard / Restore. On success the
-// card is replaced by a one-line note, so the list doesn't jump.
+// card collapses to a one-line note, so the list doesn't jump, and the
+// counts update out of band. A failure stays on the card.
 func (s *server) handleItem(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
-		fragmentErr(w, "Bad form.")
+		rowErr(w, r, "Bad form.")
 		return
 	}
 	m := itemPathRe.FindStringSubmatch(strings.TrimSpace(r.PostFormValue("item_path")))
 	if m == nil {
-		fragmentErr(w, "Invalid item.")
+		rowErr(w, r, "Invalid item.")
 		return
 	}
 	action := store.Action(strings.TrimSpace(r.PostFormValue("action")))
 	verb, ok := actionVerbs[action]
 	if !ok {
-		fragmentErr(w, "Unknown action.")
+		rowErr(w, r, "Unknown action.")
 		return
 	}
 	if _, err := s.cfg.Store.Act(m[1], m[2], action); err != nil {
 		switch {
 		case errors.Is(err, store.ErrNotFound):
-			fragmentErr(w, "That item is gone (already moved?). Reload the page.")
+			// Moved already (another device, another tab): the card
+			// collapses to the note instead of offering dead buttons.
+			if backToPage(w, r) {
+				return
+			}
+			s.setCounts(w, true, nil)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<li class="q-item q-gone" role="status"><span class="form-result err">Already moved (on another device?).</span></li>`)
+			return
 		case errors.Is(err, store.ErrNotAllowed):
-			fragmentErr(w, strings.TrimPrefix(err.Error(), store.ErrNotAllowed.Error()+": "))
+			rowErr(w, r, strings.TrimPrefix(err.Error(), store.ErrNotAllowed.Error()+": "))
+			return
 		default:
 			log.Printf("item %s %s: %v", action, m[2], err)
-			fragmentErr(w, "Couldn't update the item.")
+			rowErr(w, r, "Couldn't update the item.")
+			return
 		}
-		return
 	}
 	log.Printf("item %s: %s/%s", action, m[1], m[2])
+	if backToPage(w, r) {
+		return
+	}
+	s.setCounts(w, true, nil)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_, _ = fmt.Fprintf(w, `<li class="q-item q-gone" role="status">%s.</li>`, template.HTMLEscapeString(verb))
 }
@@ -180,20 +196,24 @@ func (s *server) handleItem(w http.ResponseWriter, r *http.Request) {
 // makes htmx drop the row.
 func (s *server) handleUnsave(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
-		fragmentErr(w, "Bad form.")
+		rowErr(w, r, "Bad form.")
 		return
 	}
 	m := itemPathRe.FindStringSubmatch(strings.TrimSpace(r.PostFormValue("saved_path")))
 	if m == nil || m[1] != store.Saved {
-		fragmentErr(w, "Invalid saved item.")
+		rowErr(w, r, "Invalid saved item.")
 		return
 	}
 	if _, err := s.cfg.Store.Unsave(m[2]); err != nil {
 		log.Printf("unsave %s: %v", m[2], err)
-		fragmentErr(w, "Unsave failed.")
+		rowErr(w, r, "Unsave failed.")
 		return
 	}
 	log.Printf("unsave: %s", m[2])
+	if backToPage(w, r) {
+		return
+	}
+	s.setCounts(w, false, nil)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 }
 
@@ -205,27 +225,60 @@ func (s *server) handleInterestsAdd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	topic := r.PostFormValue("topic")
-	_, note, err := s.cfg.Store.AddInterest(topic)
+	before, _ := s.cfg.Store.InterestLines()
+	changed, note, err := s.cfg.Store.AddInterest(topic)
 	if err != nil {
 		fragmentErr(w, interestError(err, "Add"))
 		return
 	}
 	log.Printf("interests: add (%d chars): %s", len(topic), note)
+	if backToPage(w, r) {
+		return
+	}
+	after, err := s.cfg.Store.InterestLines()
+	if err != nil || !changed {
+		fragmentOK(w, fmt.Sprintf("<strong>%s</strong> %s", template.HTMLEscapeString(strings.TrimSpace(topic)), template.HTMLEscapeString(note)))
+		return
+	}
+	// The message goes next to Add; the new chip is appended to the
+	// list out of band and the count updates through the header.
+	s.setCounts(w, false, map[string]int{"interests-count": len(after)})
 	fragmentOK(w, fmt.Sprintf("<strong>%s</strong> %s", template.HTMLEscapeString(strings.TrimSpace(topic)), template.HTMLEscapeString(note)))
+	had := make(map[string]bool, len(before))
+	for _, l := range before {
+		had[l] = true
+	}
+	_, _ = io.WriteString(w, `<ul hx-swap-oob="beforeend:#interests-list">`)
+	for _, l := range after {
+		if !had[l] {
+			if err := s.tpl.ExecuteTemplate(w, "interest-row", l); err != nil {
+				log.Printf("render interest-row: %v", err)
+			}
+		}
+	}
+	_, _ = io.WriteString(w, `</ul>`)
 }
 
 // handleInterestsRemove removes a topic; the empty response drops the
 // row (also on a stale click, when it was already gone).
 func (s *server) handleInterestsRemove(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
-		fragmentErr(w, "Bad form.")
+		rowErr(w, r, "Bad form.")
 		return
 	}
 	if _, _, err := s.cfg.Store.RemoveInterest(r.PostFormValue("topic")); err != nil {
-		fragmentErr(w, interestError(err, "Remove"))
+		rowErr(w, r, interestError(err, "Remove"))
 		return
 	}
 	log.Print("interests: remove")
+	if backToPage(w, r) {
+		return
+	}
+	if lines, err := s.cfg.Store.InterestLines(); err == nil {
+		s.setCounts(w, false, map[string]int{"interests-count": len(lines)})
+	} else {
+		s.setCounts(w, false, nil)
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 }
 
@@ -272,12 +325,121 @@ func (s *server) handleGatherNow(w http.ResponseWriter, r *http.Request) {
 		fragmentErr(w, "Gathering isn't set up on this reader.")
 		return
 	}
-	if !s.cfg.Gather.Start() {
-		fragmentErr(w, "A gather is already running. Refresh in a minute or two.")
+	msg := "Gathering… new items show up here when it's done."
+	if s.cfg.Gather.Start() {
+		log.Print("gather: started (Gather now)")
+	} else {
+		msg = "A gather is already running; its new items show up here when it's done."
+	}
+	if backToPage(w, r) {
 		return
 	}
-	log.Print("gather: started (Gather now)")
-	fragmentOK(w, "Gathering… new items appear here in a minute or two. Refresh to see them.")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = io.WriteString(w, poller(msg))
+}
+
+// gatherPoller asks for the gather's state every few seconds and
+// replaces itself with the answer. hx-target and hx-swap are explicit
+// because it sits inside the Gather now form, whose own target would
+// otherwise be inherited.
+func poller(msg string) string {
+	return `<span class="gather-poll" role="status" hx-get="/api/gather-state" hx-trigger="load delay:4s" hx-target="this" hx-swap="outerHTML">` +
+		`<span class="form-result ok">` + template.HTMLEscapeString(msg) + `</span></span>`
+}
+
+// handleGatherState answers the poller: another poller while the
+// gather runs; when it's done, what it found and a button that swaps
+// the fresh lists into the page (no reload).
+func (s *server) handleGatherState(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	if s.cfg.Gather == nil {
+		return
+	}
+	st := s.cfg.Gather.Status()
+	if st.Running {
+		_, _ = io.WriteString(w, poller("Gathering… new items show up here when it's done."))
+		return
+	}
+	if st.LastErr != "" {
+		_, _ = io.WriteString(w, `<span class="form-result err" role="status">The gather failed; see the reader's log.</span>`)
+		return
+	}
+	added := 0
+	if st.LastStats != nil {
+		added = st.LastStats.Added
+	}
+	label, note := "Update the list", "Gather done: nothing new."
+	if added > 0 {
+		label = fmt.Sprintf("Show %d new", added)
+		note = "Gather done."
+	}
+	_, _ = fmt.Fprintf(w, `<span class="form-result ok" role="status">%s</span> <button type="button" class="q-btn" hx-get="/" hx-select="#queue-lists" hx-target="#queue-lists" hx-swap="outerHTML">%s</button>`,
+		template.HTMLEscapeString(note), template.HTMLEscapeString(label))
+}
+
+// rowErr answers a failed row action. The form swaps its whole row, so
+// the message is re-aimed at the status slot inside the form: the row
+// stays, the message lands where the operator tapped.
+func rowErr(w http.ResponseWriter, r *http.Request, msg string) {
+	if isNavigation(r) {
+		http.Error(w, msg, http.StatusBadRequest)
+		return
+	}
+	w.Header().Set("HX-Retarget", "find .q-status")
+	w.Header().Set("HX-Reswap", "innerHTML")
+	fragmentErr(w, msg)
+}
+
+// isNavigation is true for a native form submit: a tap before htmx has
+// loaded (slow connection). htmx requests are fetches, not navigations.
+func isNavigation(r *http.Request) bool {
+	return r.Header.Get("Sec-Fetch-Mode") == "navigate"
+}
+
+// backToPage sends a native form submit back to its page (303) and
+// reports whether it did. The page is the queue unless the form says
+// it came from /saved.
+func backToPage(w http.ResponseWriter, r *http.Request) bool {
+	if !isNavigation(r) {
+		return false
+	}
+	back := "/"
+	if r.PostFormValue("back") == "/saved" {
+		back = "/saved"
+	}
+	http.Redirect(w, r, back, http.StatusSeeOther)
+	return true
+}
+
+// setCounts sends the counts a row action changed in an HX-Trigger
+// header ("counts-changed"); a listener on each page writes each value
+// into the element with that id, where the page has one. Always the
+// saved total; with queue also the two queue headings; plus extra.
+// Must be called before the body is written.
+func (s *server) setCounts(w http.ResponseWriter, queue bool, extra map[string]int) {
+	counts := map[string]int{}
+	if queue {
+		if items, err := s.cfg.Store.List(store.Queue); err == nil {
+			cutoff := s.now().Add(-24 * time.Hour)
+			newToday := 0
+			for _, it := range items {
+				if it.AddedAt.After(cutoff) {
+					newToday++
+				}
+			}
+			counts["count-new"], counts["count-queue"] = newToday, len(items)-newToday
+		}
+	}
+	if saved, err := s.cfg.Store.List(store.Saved); err == nil {
+		counts["saved-total"] = len(saved)
+	}
+	for k, v := range extra {
+		counts[k] = v
+	}
+	if b, err := json.Marshal(map[string]any{"counts-changed": counts}); err == nil {
+		w.Header().Set("HX-Trigger", string(b))
+	}
 }
 
 // handleAPIGather starts a gather for an orchestrator's schedule:

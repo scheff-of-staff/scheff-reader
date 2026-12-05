@@ -48,7 +48,7 @@
             color: var(--color-primary);
             margin: 0 0 var(--space-2);
         }
-        p.page-hint {
+        .page-hint {
             color: var(--color-text-muted);
             margin: 0 0 var(--space-6);
             font-size: 0.95rem;
@@ -460,6 +460,13 @@
         header.site nav form.signout { margin: 0; }
         header.site nav form.signout button { font: inherit; background: none; border: 0; padding: 0; color: var(--color-nav-text); opacity: 0.85; cursor: pointer; }
         header.site nav form.signout button:hover { opacity: 1; text-decoration: underline; }
+        /* Messages from in-place actions: next to the control. */
+        .form-result { display: inline-block; font-size: 0.85rem; }
+        .form-result.ok { color: var(--color-primary); }
+        .form-result.err { color: var(--color-accent-hover); }
+        .q-status:empty { display: none; }
+        .q-status { flex-basis: 100%; }
+        ul.interests-list:has(li) + .interests-empty { display: none; }
     </style>
 </head>
 <body>
@@ -475,16 +482,18 @@
     </header>
     <main>
         <h1 class="page-title">Reading</h1>
-        <p class="page-hint">
+        <div class="page-hint">
             Your rolling reading queue. Each morning adds the day's best picks from web search on your interests and your feeds;
             nothing disappears until you <strong>Save</strong> it to your library, mark it <strong>Done</strong>, or <strong>Discard</strong> it.
             Untouched items move to the archive after 14 days.
             {{if .GatherAgo}}<span class="gather-meta">Last gather {{.GatherAgo}} · {{.Gather.Added}} added{{if .Gather.Aged}} · {{.Gather.Aged}} aged out{{end}}{{if .Gather.Errors}} · <span title="{{range .Gather.Errors}}{{.}}&#10;{{end}}">{{len .Gather.Errors}} warning{{if ne (len .Gather.Errors) 1}}s{{end}}</span>{{end}}</span>{{else}}<span class="gather-meta">The nightly gather hasn't run yet (it runs each morning).</span>{{end}}
-            {{if .CanGather}}<span class="gather-now">{{if .Gathering}}<span class="gather-meta">A gather is running now; refresh in a minute or two.</span>{{else}}<form hx-post="/api/gather" hx-target="find .gather-result" hx-swap="innerHTML"><button type="submit" class="q-btn" title="Run the gather now instead of waiting for the morning: web search on your interests, plus your feeds">Gather now</button><span class="gather-result"></span></form>{{end}}</span>{{end}}
-        </p>
+            {{if .CanGather}}<div class="gather-now">{{if .Gathering}}<span class="gather-result"><span class="gather-poll" role="status" hx-get="/api/gather-state" hx-trigger="load delay:4s" hx-target="this" hx-swap="outerHTML"><span class="form-result ok">A gather is running; its new items show up here when it's done.</span></span></span>{{else}}<form method="post" action="/api/gather" hx-post="/api/gather" hx-target="find .gather-result" hx-swap="innerHTML"><button type="submit" class="q-btn" title="Run the gather now instead of waiting for the morning: web search on your interests, plus your feeds">Gather now</button><span class="gather-result"></span></form>{{end}}</div>{{end}}
+        </div>
 
+        {{/* "Show N new" after a gather swaps this block in place. */}}
+        <div id="queue-lists">
         <section class="q-section">
-            <h2 class="q-heading">New today <span class="q-count">{{len .NewToday}}</span></h2>
+            <h2 class="q-heading">New today <span class="q-count" id="count-new">{{len .NewToday}}</span></h2>
             {{if .NewToday}}
             <ul class="q-list">{{range .NewToday}}{{template "queue-item" .}}{{end}}</ul>
             {{else}}
@@ -493,13 +502,14 @@
         </section>
 
         <section class="q-section">
-            <h2 class="q-heading">Your queue <span class="q-count">{{len .Queue}}</span></h2>
+            <h2 class="q-heading">Your queue <span class="q-count" id="count-queue">{{len .Queue}}</span></h2>
             {{if .Queue}}
             <ul class="q-list">{{range .Queue}}{{template "queue-item" .}}{{end}}</ul>
             {{else}}
             <p class="reading-empty">Queue's clear.</p>
             {{end}}
         </section>
+        </div>
 
         {{define "queue-item"}}
         <li class="q-item" data-path="{{.RelPath}}">
@@ -515,11 +525,12 @@
             {{if .Summary}}<p class="q-summary">{{.Summary}}</p>{{end}}
             {{if .Bullets}}<ul class="q-bullets">{{range .Bullets}}<li>{{.}}</li>{{end}}</ul>{{end}}
             {{if .People}}<p class="q-people">{{range $i, $p := .People}}{{if $i}}, {{end}}{{$p}}{{end}}</p>{{end}}
-            <form class="q-actions" hx-post="/api/item" hx-target="closest .q-item" hx-swap="outerHTML">
+            <form class="q-actions" method="post" action="/api/item" hx-post="/api/item" hx-target="closest .q-item" hx-swap="outerHTML">
                 <input type="hidden" name="item_path" value="{{.RelPath}}">
                 <button type="submit" name="action" value="save" class="q-btn save" title="Keep it: moves to your permanent library">Save</button>
                 <button type="submit" name="action" value="done" class="q-btn" title="Read it, don't need to keep it: moves to the archive">Done</button>
                 <button type="submit" name="action" value="discard" class="q-btn discard" title="Not interested: archived and never suggested again">Discard</button>
+                <span class="q-status" role="status"></span>
             </form>
         </li>
         {{end}}
@@ -529,6 +540,7 @@
                 <h2>Add an interest</h2>
             </div>
             <form class="reading-add-interest"
+                  method="post" action="/api/interests-add"
                   hx-post="/api/interests-add"
                   hx-target=".reading-add-interest-result"
                   hx-swap="innerHTML">
@@ -544,7 +556,7 @@
         {{if .SavedItems}}
         <section class="saved-bucket-card">
             <div class="card-header">
-                <h2>Saved bucket <span class="saved-total">{{.SavedTotal}}</span></h2>
+                <h2>Saved bucket <span class="saved-total" id="saved-total">{{.SavedTotal}}</span></h2>
                 <a class="saved-viewall" href="/saved">View all →</a>
             </div>
             <ul class="saved-items">
@@ -557,12 +569,14 @@
                                 <span class="saved-interest">{{.Interest}}</span>
                                 <span class="saved-when">{{.SavedAt}}</span>
                             </span>
-                            <form hx-post="/api/unsave"
+                            <form method="post" action="/api/unsave"
+                                  hx-post="/api/unsave"
                                   hx-target="closest .saved-item"
                                   hx-swap="outerHTML"
                                   hx-confirm="Unsave this item? The saved file is deleted and the source digest is updated.">
                                 <input type="hidden" name="saved_path" value="{{.RelPath}}">
                                 <button type="submit" class="unsave" title="Delete the saved file and remove the URL from the source digest's saved list">Unsave</button>
+                                <span class="q-status" role="status"></span>
                             </form>
                         </span>
                     </div>
@@ -576,29 +590,38 @@
             <details>
                 <summary>
                     Manage interests
-                    {{if .Interests}}<span class="interests-count">{{len .Interests}}</span>{{end}}
+                    <span class="interests-count" id="interests-count">{{len .Interests}}</span>
                 </summary>
-                {{if .Interests}}
-                <ul class="interests-list">
-                    {{range .Interests}}
+                {{/* Always present, so Add can append a chip to it. */}}
+                <ul class="interests-list" id="interests-list">{{range .Interests}}{{template "interest-row" .}}{{end}}</ul>
+                <p class="interests-empty">No interests defined yet. Add one above so tomorrow's digest has something to filter for.</p>
+            </details>
+        </section>
+    </main>
+    {{define "interest-row"}}
                     <li class="interest-row" data-topic="{{.}}">
                         <span>{{.}}</span>
-                        <form hx-post="/api/interests-remove"
+                        <form method="post" action="/api/interests-remove"
+                              hx-post="/api/interests-remove"
                               hx-target="closest .interest-row"
                               hx-swap="outerHTML"
                               hx-confirm="Remove &quot;{{.}}&quot; from your reading interests?">
                             <input type="hidden" name="topic" value="{{.}}">
                             <button type="submit" class="remove" title="Remove this interest (won't appear in tomorrow's digest filter)" aria-label="Remove {{.}}">✕</button>
+                            <span class="q-status" role="status"></span>
                         </form>
                     </li>
-                    {{end}}
-                </ul>
-                {{else}}
-                <p class="interests-empty">No interests defined yet. Add one above so tomorrow's digest has something to filter for.</p>
-                {{end}}
-            </details>
-        </section>
-    </main>
+    {{end}}
     <script src="/static/htmx.min.js"></script>
+    <script>
+        // Row actions send the counts they changed in an HX-Trigger
+        // header; write each into the element with that id.
+        document.body.addEventListener('counts-changed', function (e) {
+            Object.keys(e.detail || {}).forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el && typeof e.detail[id] === 'number') el.textContent = e.detail[id];
+            });
+        });
+    </script>
 </body>
 </html>

@@ -132,6 +132,7 @@ func New(cfg Config) (http.Handler, error) {
 	mux.HandleFunc("POST /api/interests-add", s.handleInterestsAdd)
 	mux.HandleFunc("POST /api/interests-remove", s.handleInterestsRemove)
 	mux.HandleFunc("POST /api/gather", s.handleGatherNow)
+	mux.HandleFunc("GET /api/gather-state", s.handleGatherState)
 	if cfg.APIToken != "" {
 		mux.HandleFunc("POST /api/v1/gather", s.handleAPIGather)
 		mux.HandleFunc("GET /api/v1/gather/status", s.handleAPIGatherStatus)

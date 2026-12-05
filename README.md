@@ -35,7 +35,9 @@ One run, when asked (it never schedules itself):
    validity, keep at most 3 per interest and 12 in total.
 5. Write one queue file per item; record the run in `gather_state.json`.
 
-Start it with **Gather now** on the queue page, or from a scheduler:
+Start it with **Gather now** on the queue page (the page checks for the
+end of the run and offers the new items, without a reload), or from a
+scheduler:
 
 ```
 curl -X POST -H "Authorization: Bearer $READER_API_TOKEN" https://reader.example/api/v1/gather
