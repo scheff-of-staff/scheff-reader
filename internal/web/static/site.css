@@ -1,0 +1,61 @@
+/* site.css: rules every page shares. Each page links it after its own
+   <style>, so on equal specificity these win. Most of it is phone fit:
+   a header that wraps, long text that wraps, fields iOS won't zoom
+   into, and touch targets of at least 44px (WCAG 2.5.5). */
+
+/* ---- Every width ------------------------------------------------- */
+
+/* A title that falls back to its URL must not widen the page. */
+li.q-item, li.saved-item, li.saved-row, .q-summary, .q-bullets {
+    overflow-wrap: anywhere;
+}
+.q-head, .saved-item-head, .saved-row-head { min-width: 0; }
+
+/* Rows of small facts wrap instead of squeezing. */
+.q-meta, .saved-item-actions, .saved-item-meta, .saved-row-meta,
+.reading-add-interest, .q-actions {
+    flex-wrap: wrap;
+}
+
+/* The add-interest form right under its card header: one rule, not
+   the header's and the form's stacked with a gap between. */
+.card-header + .reading-add-interest { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* Gather warnings: readable on touch (no hover tooltip). */
+.gather-warnings { display: inline; }
+.gather-warnings summary { display: inline; cursor: pointer; text-decoration: underline dotted; }
+.gather-warnings ul { margin: var(--space-1) 0 0; padding-left: 1.2em; font-size: 0.75rem; }
+
+/* ---- Phones ------------------------------------------------------ */
+
+@media (max-width: 600px) {
+    /* Header: logo and name on one line, the nav wraps below it. */
+    header.site { flex-wrap: wrap; padding: var(--space-3) var(--space-4); row-gap: 0; }
+    header.site nav { margin-left: 0; width: 100%; flex-wrap: wrap; column-gap: var(--space-4); row-gap: 0; }
+    header.site nav a { display: inline-block; padding: 11px 0; white-space: nowrap; }
+    header.site nav a.current { padding-bottom: 9px; }
+    header.site nav form.signout button { min-height: 44px; white-space: nowrap; }
+
+    /* iOS Safari zooms the page into any field under 16px. */
+    input, select, textarea { font-size: 16px; }
+
+    /* Cards: less side padding, so the text gets the width. */
+    li.q-item { padding: var(--space-4); }
+    section.reading-card, .saved-bucket-card, .interests-card { padding: var(--space-4); }
+
+    /* Save / Done / Discard: thumb-sized, apart, Discard on its own
+       side (it also adds the URL to the skip list). */
+    .q-actions { gap: var(--space-3); }
+    .q-btn { min-height: 44px; padding: 10px 16px; font-size: 0.95rem; }
+    .q-btn.discard { margin-left: auto; }
+
+    /* Other buttons. */
+    button.unsave, .reading-add-interest button, .login-card button { min-height: 44px; padding-left: 14px; padding-right: 14px; }
+    .interest-row button.remove { min-width: 44px; min-height: 44px; }
+    .saved-item-actions form, .unsave-form { margin-left: auto; }
+
+    /* Add an interest: the field takes the row, the result goes under. */
+    .reading-add-interest label { flex: 1 1 100%; }
+    .reading-add-interest input { width: 100%; box-sizing: border-box; }
+    .reading-add-interest-result { flex-basis: 100%; }
+}
