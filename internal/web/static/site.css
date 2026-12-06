@@ -36,8 +36,10 @@ li.q-item, li.saved-item, li.saved-row, .q-summary, .q-bullets {
     header.site nav a.current { padding-bottom: 9px; }
     header.site nav form.signout button { min-height: 44px; white-space: nowrap; }
 
-    /* iOS Safari zooms the page into any field under 16px. */
-    input, select, textarea { font-size: 16px; }
+    /* iOS Safari zooms the page into any field under 16px. The pages
+       size their fields with class selectors (the add-interest box
+       inherits 0.9rem), so this floor has to override all of them. */
+    input, select, textarea { font-size: 16px !important; }
 
     /* Cards: less side padding, so the text gets the width. */
     li.q-item { padding: var(--space-4); }
