@@ -21,6 +21,14 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
+      - name: gofmt
+        run: |
+          out="$(gofmt -l .)"
+          if [ -n "$out" ]; then
+            echo "::error::gofmt would change these files (run make fmt):"
+            echo "$out"
+            exit 1
+          fi
       - name: go vet
         run: go vet ./...
       - name: go test

@@ -318,7 +318,7 @@ func TestSafeNext(t *testing.T) {
 		want  string
 	}{
 		{"/saved", "/saved"},           // plain path: kept
-		{"/saved?x=1", "/saved?x=1"},  // path with query: kept
+		{"/saved?x=1", "/saved?x=1"},   // path with query: kept
 		{"", "/"},                      // empty: becomes /
 		{"saved", "/"},                 // no leading slash: becomes /
 		{"//evil.example", "/"},        // double-slash host trick: becomes /
