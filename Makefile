@@ -1,7 +1,7 @@
 VERSION ?= 0.5.0
 IMAGE   ?= ghcr.io/scheff-of-staff/scheff-reader
 
-.PHONY: build test vet check run image release ship parity clean pii-scan
+.PHONY: build test vet fmt fmt-check check run image release ship parity clean pii-scan
 
 build:
 	go build -trimpath -o bin/scheff-reader ./cmd/scheff-reader
@@ -12,7 +12,15 @@ test:
 vet:
 	go vet ./...
 
-check: vet test
+# fmt rewrites every Go file in place; fmt-check only lists the ones gofmt
+# would change, and fails if there are any.
+fmt:
+	gofmt -w .
+
+fmt-check:
+	@out="$$(gofmt -l .)"; if [ -n "$$out" ]; then echo "gofmt would change these files (run make fmt):"; echo "$$out"; exit 1; fi
+
+check: fmt-check vet test
 
 # Local run against a reading folder, no sign-in, plain http on
 # localhost only. Example: make run ROOT=~/reading

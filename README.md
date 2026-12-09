@@ -266,13 +266,16 @@ the module has no dependencies.
 ## Development
 
 ```
-make check     # go vet + go test
+make check     # gofmt check + go vet + go test
+make fmt       # gofmt every Go file in place
 make parity    # regenerate the goldens (node + a scheffofstaff checkout)
 ```
 
 ## Checks and CI
 
-`make check` runs `go vet` and `go test`. `make pii-scan` checks every
+`make check` fails if `gofmt` would change any Go file (`make fmt`
+fixes that), then runs `go vet` and `go test`; CI runs the same three
+steps. `make pii-scan` checks every
 tracked file for personal data: copy `.pii-patterns.example` to the
 gitignored `.pii-patterns` and fill in your own names, domains and
 addresses (it prints file and line numbers, never the match).

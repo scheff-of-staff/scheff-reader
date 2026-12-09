@@ -30,7 +30,7 @@ func TestQueueNamesLists(t *testing.T) {
 	writeTree(t, root, map[string]string{
 		"07_Reading/queue/2026-01-01-alpha.md": "content-a",
 		"07_Reading/queue/2026-01-02-beta.md":  "content-b",
-		"07_Reading/queue/notes.txt":            "not an md",
+		"07_Reading/queue/notes.txt":           "not an md",
 	})
 	s := New(root)
 	names, err := s.QueueNames()
