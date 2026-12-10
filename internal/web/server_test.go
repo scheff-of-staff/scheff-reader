@@ -162,6 +162,49 @@ func TestLoginFlow(t *testing.T) {
 	}
 }
 
+func TestUsingTheSiteKeepsYouSignedIn(t *testing.T) {
+	// The cookie lasts 30 days from the last page you opened, not from
+	// sign-in: a phone in use never meets the sign-in page again.
+	e := newEnv(t)
+	req := httptest.NewRequest("POST", "/login", strings.NewReader(url.Values{"token": {testToken}, "next": {"/"}}.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	rec := httptest.NewRecorder()
+	e.h.ServeHTTP(rec, req)
+	signed := rec.Result().Cookies()[0]
+	get := func(path string, prep func(*http.Request)) *httptest.ResponseRecorder {
+		req := httptest.NewRequest("GET", path, nil)
+		prep(req)
+		rec := httptest.NewRecorder()
+		e.h.ServeHTTP(rec, req)
+		return rec
+	}
+	rec = get("/saved", func(r *http.Request) { r.AddCookie(signed) })
+	cookies := rec.Result().Cookies()
+	if rec.Code != 200 || len(cookies) != 1 {
+		t.Fatalf("page = %d, cookies %v", rec.Code, cookies)
+	}
+	c := cookies[0]
+	if c.Name != signed.Name || c.Value != signed.Value || c.MaxAge != 30*24*3600 {
+		t.Fatalf("renewed cookie = %+v", c)
+	}
+	if !c.HttpOnly || c.SameSite != http.SameSiteStrictMode || !c.Secure || c.Path != "/" {
+		t.Fatalf("renewed cookie flags wrong: %+v", c)
+	}
+	for name, prep := range map[string]func(*http.Request){
+		"no cookie":    func(*http.Request) {},
+		"wrong cookie": func(r *http.Request) { r.AddCookie(&http.Cookie{Name: signed.Name, Value: "nope"}) },
+		"bearer":       func(r *http.Request) { r.Header.Set("Authorization", "Bearer "+testToken) },
+	} {
+		if got := get("/saved", prep).Result().Cookies(); len(got) != 0 {
+			t.Errorf("%s: set %v", name, got)
+		}
+	}
+	if got := get("/static/htmx.min.js", func(r *http.Request) { r.AddCookie(signed) }).Result().Cookies(); len(got) != 0 {
+		t.Errorf("a static file renewed the cookie: %v", got)
+	}
+}
+
 func TestNoTokenRequiresExplicitOptOut(t *testing.T) {
 	st := store.New(t.TempDir())
 	if _, err := New(Config{Store: st}); err == nil {

@@ -126,7 +126,7 @@ As a container (how a Scheff host runs it):
 ```
 docker run --rm -p 127.0.0.1:8446:8446 --user 1000:1000 \
   -e READER_ROOT=/data -e READER_TOKEN="$(openssl rand -hex 24)" \
-  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.5.0
+  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.5.1
 ```
 
 Configuration is environment-only; see
@@ -148,7 +148,9 @@ publishes by hand after `docker login ghcr.io`.
 - **Sign-in is required** unless `READER_ALLOW_NO_AUTH=1` is set
   explicitly. Browsers sign in once with the token and get an HttpOnly,
   SameSite=Strict, Secure cookie holding an HMAC of the token, not the
-  token itself. Other services send `Authorization: Bearer <token>`.
+  token itself. It lasts 30 days from the last page opened, so a browser
+  in use stays signed in. Other services send
+  `Authorization: Bearer <token>`.
 - **Cross-site writes are refused** (Go's `CrossOriginProtection`).
 - **Item text is untrusted.** Titles, summaries and links come from the
   web and newsletters; every page escapes them, and `javascript:` links
