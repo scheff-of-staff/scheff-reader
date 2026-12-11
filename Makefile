@@ -1,4 +1,4 @@
-VERSION ?= 0.5.1
+VERSION ?= 0.5.2
 IMAGE   ?= ghcr.io/scheff-of-staff/scheff-reader
 
 .PHONY: build test vet fmt fmt-check check run image release ship parity clean pii-scan

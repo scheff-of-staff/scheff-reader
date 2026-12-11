@@ -126,7 +126,7 @@ As a container (how a Scheff host runs it):
 ```
 docker run --rm -p 127.0.0.1:8446:8446 --user 1000:1000 \
   -e READER_ROOT=/data -e READER_TOKEN="$(openssl rand -hex 24)" \
-  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.5.1
+  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.5.2
 ```
 
 Configuration is environment-only; see
