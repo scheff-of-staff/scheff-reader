@@ -141,6 +141,7 @@ func New(cfg Config) (http.Handler, error) {
 	mux.HandleFunc("GET /saved", s.handleSaved)
 	mux.HandleFunc("GET "+goPrefix+"{id}", s.handleGo)
 	mux.HandleFunc("POST /api/item", s.handleItem)
+	mux.HandleFunc("GET /api/item-row", s.handleItemRow)
 	mux.HandleFunc("POST /api/unsave", s.handleUnsave)
 	mux.HandleFunc("POST /api/interests-add", s.handleInterestsAdd)
 	mux.HandleFunc("POST /api/interests-remove", s.handleInterestsRemove)

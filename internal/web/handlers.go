@@ -199,6 +199,34 @@ func (s *server) handleItem(w http.ResponseWriter, r *http.Request) {
 	_, _ = fmt.Fprintf(w, `<li class="q-item q-gone" role="status">%s.</li>`, template.HTMLEscapeString(verb))
 }
 
+// handleItemRow renders one queue item's row again. A source link
+// opens in a new tab and the open is recorded there (golink.go); the
+// queue page asks for the row afterwards, so the tab the operator comes
+// back to shows it without a reload. Anything that isn't a queue item
+// answers 404, which the page ignores: the row stays as it is.
+func (s *server) handleItemRow(w http.ResponseWriter, r *http.Request) {
+	m := itemPathRe.FindStringSubmatch(strings.TrimSpace(r.URL.Query().Get("item_path")))
+	if m == nil || m[1] != store.Queue {
+		http.NotFound(w, r)
+		return
+	}
+	it, err := s.cfg.Store.Get(m[1], m[2])
+	if errors.Is(err, store.ErrNotFound) || (err == nil && it.URL == "") {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		log.Printf("item row %s: %v", m[2], err)
+		http.Error(w, "the item couldn't be read", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	if err := s.tpl.ExecuteTemplate(w, "queue-item", s.toQueueView(it)); err != nil {
+		log.Printf("render queue-item: %v", err)
+	}
+}
+
 // handleUnsave removes an item from the library; the empty response
 // makes htmx drop the row.
 func (s *server) handleUnsave(w http.ResponseWriter, r *http.Request) {

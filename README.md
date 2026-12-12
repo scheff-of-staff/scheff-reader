@@ -144,7 +144,11 @@ opens: 2
 - Only a `GET` counts. A `HEAD` (a link checker, a preview) is
   forwarded and not recorded. The count stops at 9999.
 - The queue shows "opened 2h ago" in place of the added time, and a
-  link's tooltip shows where it leads.
+  link's tooltip shows where it leads. The link opens in a new tab, so
+  the queue page asks for the row again (`GET /api/item-row`) shortly
+  after the click and when you come back to its tab: the row says
+  "opened" without a reload (0.6.1).
+- Each recorded open is one log line with the file's name.
 - Rotating `READER_TOKEN` ends every link made under the old token;
   the pages carry fresh ones as soon as they load.
 - With no sign-in token (`READER_ALLOW_NO_AUTH=1`) there is nothing to
@@ -209,7 +213,7 @@ As a container (how a Scheff host runs it):
 ```
 docker run --rm -p 127.0.0.1:8446:8446 --user 1000:1000 \
   -e READER_ROOT=/data -e READER_TOKEN="$(openssl rand -hex 24)" \
-  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.6.0
+  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.6.1
 ```
 
 Configuration is environment-only; see

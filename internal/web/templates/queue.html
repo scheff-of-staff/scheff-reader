@@ -624,6 +624,39 @@
                 if (el && typeof e.detail[id] === 'number') el.textContent = e.detail[id];
             });
         });
+
+        // A source link opens in a new tab, where the reader records the
+        // open. Ask for the row again shortly after the click, and once
+        // more when this tab is looked at again, so it says "opened"
+        // without a reload. An error answer (the item has moved on)
+        // leaves the row alone.
+        (function () {
+            var waiting = {};
+            function refresh(path) {
+                var rows = document.querySelectorAll('li.q-item[data-path]');
+                for (var i = 0; i < rows.length; i++) {
+                    if (rows[i].dataset.path === path) {
+                        htmx.ajax('GET', '/api/item-row?item_path=' + encodeURIComponent(path), {target: rows[i], swap: 'outerHTML'});
+                        return;
+                    }
+                }
+            }
+            function followed(e) {
+                var link = e.target.closest && e.target.closest('a.q-title');
+                var row = link && link.closest('li.q-item[data-path]');
+                if (!row) return;
+                var path = row.dataset.path;
+                waiting[path] = true;
+                setTimeout(function () { refresh(path); }, 1500);
+            }
+            document.addEventListener('click', followed);
+            document.addEventListener('auxclick', followed);
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) return;
+                Object.keys(waiting).forEach(refresh);
+                waiting = {};
+            });
+        })();
     </script>
 </body>
 </html>
