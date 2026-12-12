@@ -213,12 +213,34 @@ As a container (how a Scheff host runs it):
 ```
 docker run --rm -p 127.0.0.1:8446:8446 --user 1000:1000 \
   -e READER_ROOT=/data -e READER_TOKEN="$(openssl rand -hex 24)" \
-  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.6.1
+  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.7.0
 ```
 
 Configuration is environment-only; see
 [config.example.env](config.example.env). Give the container a uid that
 can write the mounted folder.
+
+**Inside a host's menu (0.7.0).** A reader that is one part of a larger
+application can wear that application's menu, so moving between the two
+looks like one site:
+
+```
+READER_HOST_NAME=Example Hub
+READER_HOST_MENU=Dashboard=https://hub.example/ | Inbox=https://hub.example/inbox | Reading= | Help=https://hub.example/help
+```
+
+Entries are separated by `|`, each `Label=address`. Exactly one entry
+has no address: that one is the reader itself. The header then shows
+the host's name and its entries, in that order, with the reader's entry
+marked as the current page, and the reader's own pages (Queue, Saved)
+and Sign out move to a second row under it. The sign-in page stays the
+reader's own. Unset, the header is the reader's own, with the
+`READER_HOME_URL` link if that is set.
+
+The reader refuses to start on a menu it can't show safely: more than
+12 entries, a label over 32 characters, an address that isn't a full
+http or https address or that carries a user name, or anything but one
+entry for the reader itself.
 
 **Published images.** `ghcr.io/scheff-of-staff/scheff-reader` has amd64 and arm64
 builds of each release, so a server can pull instead of `make ship`.
@@ -289,6 +311,12 @@ publishes by hand after `docker login ghcr.io`.
 - **Logs carry metadata only**: the action and the file name, a
   run's counts, or a sign-in verdict; never an item's text, a topic or
   a credential.
+- **A host menu comes from the operator's settings only.** Its labels
+  and addresses are read once at start, never from a request; labels
+  are escaped, and an address must be a full http or https address
+  without a user name, or the reader won't start. The menu adds links,
+  nothing else: no request goes to the host, and the host gets no
+  credential.
 - Run it behind TLS (Tailscale Serve, a reverse proxy) on a private
   network. It is a single-reader tool, not a multi-user service.
 

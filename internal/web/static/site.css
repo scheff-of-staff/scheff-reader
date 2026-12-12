@@ -26,6 +26,51 @@ li.q-item, li.saved-item, li.saved-row, .q-summary, .q-bullets {
 .gather-warnings summary { display: inline; cursor: pointer; text-decoration: underline dotted; }
 .gather-warnings ul { margin: var(--space-1) 0 0; padding-left: 1.2em; font-size: 0.75rem; }
 
+/* ---- Inside a host's menu ---------------------------------------- */
+
+/* With a host menu set, the dark band is the host's. The reader's own
+   pages sit on a second row, on the page's surface and in line with
+   the page's column, so the two levels read as two levels. */
+header.site nav[aria-label] { flex-wrap: wrap; justify-content: flex-end; row-gap: var(--space-1); }
+nav.subnav { background: var(--color-page-bg); border-bottom: 1px solid var(--color-border); }
+nav.subnav .subnav-inner {
+    max-width: var(--layout-max-content);
+    margin: 0 auto;
+    padding: 0 var(--space-6);
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    font-size: 0.9rem;
+}
+nav.subnav a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    padding: var(--space-3) 0 calc(var(--space-3) - 2px);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+}
+nav.subnav a:hover { color: var(--color-primary); }
+nav.subnav a.current {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-heading);
+    border-bottom-color: var(--color-accent);
+}
+nav.subnav form.signout { margin: 0 0 0 auto; }
+nav.subnav form.signout button {
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+nav.subnav form.signout button:hover { color: var(--color-primary); text-decoration: underline; }
+nav.subnav a:focus-visible, nav.subnav form.signout button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
 /* ---- Phones ------------------------------------------------------ */
 
 @media (max-width: 600px) {
@@ -35,6 +80,12 @@ li.q-item, li.saved-item, li.saved-row, .q-summary, .q-bullets {
     header.site nav a { display: inline-block; padding: 11px 0; white-space: nowrap; }
     header.site nav a.current { padding-bottom: 9px; }
     header.site nav form.signout button { min-height: 44px; white-space: nowrap; }
+    header.site nav[aria-label] { justify-content: flex-start; row-gap: 0; }
+
+    /* The second row: the page's side padding, thumb-high targets. */
+    nav.subnav .subnav-inner { padding: 0 var(--space-4); gap: var(--space-5); }
+    nav.subnav a { padding: 11px 0 9px; white-space: nowrap; }
+    nav.subnav form.signout button { min-height: 44px; white-space: nowrap; }
 
     /* iOS Safari zooms the page into any field under 16px. The pages
        size their fields with class selectors (the add-interest box

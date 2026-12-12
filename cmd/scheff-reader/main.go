@@ -87,12 +87,22 @@ func main() {
 		log.Print("picks on at /api/v1/picks (READER_PICKS_TOKEN set)")
 	}
 
+	hostMenu, err := web.ParseHostMenu(os.Getenv("READER_HOST_MENU"))
+	if err != nil {
+		log.Fatalf("READER_HOST_MENU: %v", err)
+	}
+	if hostMenu != nil {
+		log.Printf("host menu on: %d entries (READER_HOST_MENU set)", len(hostMenu))
+	}
+
 	h, err := web.New(web.Config{
 		Store:          st,
 		Token:          token,
 		AllowNoAuth:    noAuth,
 		InsecureCookie: os.Getenv("READER_INSECURE_COOKIE") == "1",
 		HomeURL:        os.Getenv("READER_HOME_URL"),
+		HostMenu:       hostMenu,
+		HostName:       os.Getenv("READER_HOST_NAME"),
 		Gather:         gather.NewRunner(g, timeout),
 		APIToken:       apiToken,
 		Newsletter:     nl,

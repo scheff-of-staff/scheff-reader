@@ -46,6 +46,12 @@ type Config struct {
 	// HomeURL, when set, adds a link back to the host application (the
 	// Scheff of Staff dashboard) in the header.
 	HomeURL string
+	// HostMenu, when set, is the host application's menu: the header
+	// shows it in place of the reader's own, with the reader's entry as
+	// the current one, and the reader's pages move to a second row.
+	// HostName is the name shown over it (empty keeps the reader's).
+	HostMenu []MenuItem
+	HostName string
 
 	// Gather runs the gather on request. Nil hides "Gather now" and
 	// leaves the gather API off.
@@ -109,6 +115,14 @@ func New(cfg Config) (http.Handler, error) {
 	if cfg.PicksToken != "" && (len(cfg.PicksToken) < 16 || cfg.PicksToken == cfg.Token || cfg.PicksToken == cfg.APIToken || cfg.PicksToken == cfg.IntakeToken) {
 		return nil, errors.New("web: the picks token must be at least 16 characters and differ from the sign-in, API and intake tokens")
 	}
+	if err := checkHostName(cfg.HostName); err != nil {
+		return nil, fmt.Errorf("web: %w", err)
+	}
+	if len(cfg.HostMenu) > 0 {
+		if err := checkHostMenu(cfg.HostMenu); err != nil {
+			return nil, fmt.Errorf("web: %w", err)
+		}
+	}
 	s := &server{cfg: cfg, auth: newAuth(cfg.Token, !cfg.InsecureCookie), linkKey: newLinkKey(cfg.Token)}
 	s.auth.apiToken = cfg.APIToken
 	s.auth.picksToken = cfg.PicksToken
@@ -116,7 +130,11 @@ func New(cfg Config) (http.Handler, error) {
 		s.auth.intakeToken = cfg.IntakeToken
 	}
 	tpl, err := template.New("").Funcs(template.FuncMap{
-		"homeURL": func() string { return cfg.HomeURL },
+		"homeURL":    func() string { return cfg.HomeURL },
+		"hostMenu":   func() []MenuItem { return cfg.HostMenu },
+		"siteName":   s.siteName,
+		"selfLabel":  s.selfLabel,
+		"pageHeader": func(page string, auth bool) headerView { return headerView{Page: page, Auth: auth} },
 	}).ParseFS(templateFiles, "templates/*.html")
 	if err != nil {
 		return nil, fmt.Errorf("web: parse templates: %w", err)

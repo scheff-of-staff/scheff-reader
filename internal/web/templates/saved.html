@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Saved — Scheff Reader</title>
+    <title>Saved — {{siteName}}</title>
     <link rel="icon" href="/static/favicon.png">
     <link rel="stylesheet" href="/static/tokens.css">
     <style>
@@ -193,6 +193,7 @@
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
+    {{if hostMenu}}{{template "host-header" (pageHeader "saved" .Auth)}}{{else}}
     <header class="site">
         <img class="logo" src="/static/logo.png" alt="">
         <h1>Scheff Reader</h1>
@@ -203,6 +204,7 @@
             {{if .Auth}}<form method="post" action="/logout" class="signout"><button type="submit">Sign out</button></form>{{end}}
         </nav>
     </header>
+    {{end}}
     <main>
         <p class="breadcrumb"><a href="/">Reading</a> / Saved bucket</p>
         <h1 class="page-title">Saved bucket</h1>
