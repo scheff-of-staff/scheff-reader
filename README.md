@@ -18,7 +18,8 @@ newsletter emails, delivered by
 [scheff-intake](https://github.com/scheff-of-staff/scheff-intake)), and
 saving links to the library for an orchestrator (`POST /api/v1/saved`),
 so the reader is the only writer of its folder. Source links go through
-the reader, which records what you opened ([tracked links](#tracked-links)).
+the reader, which records what you opened ([tracked links](#tracked-links)),
+and a host can ask what to read next ([picks](#picks-for-a-dashboard)).
 
 ## The gather
 
@@ -149,6 +150,52 @@ opens: 2
 - With no sign-in token (`READER_ALLOW_NO_AUTH=1`) there is nothing to
   sign with, and links are plain `/go/<id>`.
 
+## Picks (for a dashboard)
+
+A host that shows a short reading list of its own (the Scheff
+dashboard's "to pick up next") asks the reader for it, so the choice
+and the links come from one place:
+
+```
+curl -H "Authorization: Bearer $READER_PICKS_TOKEN" 'https://reader.example/api/v1/picks?n=3'
+```
+
+```json
+{
+  "generated_at": "2026-11-22T07:00:00.000Z",
+  "queue": 158,
+  "unopened": 150,
+  "picks": [
+    {
+      "title": "…",
+      "path": "/go/6e45250835cc6d0d?t=…",
+      "url": "https://…",
+      "source": "web",
+      "interest": "…",
+      "score": 8,
+      "summary": "…",
+      "added_at": "2026-11-22T06:30:00.000Z",
+      "new": true
+    }
+  ]
+}
+```
+
+- **Link to the reader's address plus `path`**, the item's
+  [tracked link](#tracked-links), so the open is recorded. `url` is
+  where it leads, for showing.
+- **What is picked:** queue items never opened, with a web address.
+  Today's (added in the last 24 hours) come before older ones; within
+  each, the higher score first, then validity, then the newer; and one
+  per interest before a second from any. Opening a pick takes it off
+  the list, and the next one comes up.
+- `n` is 1 to 20 (default 3); anything else is a `400`. An empty
+  `picks` is an answer (everything was opened), not an error. `queue`
+  and `unopened` count the whole queue.
+- The endpoint is off unless `READER_PICKS_TOKEN` is set. That token
+  reads this one list and opens nothing else, and no other token opens
+  it.
+
 ## Run it
 
 Locally, against any folder (no sign-in, localhost only):
@@ -216,7 +263,10 @@ publishes by hand after `docker login ghcr.io`.
   folded, so it can't add front-matter lines, and the heading is kept
   on one line.
 - **The gather API has its own token**, which works only on `/api/v1/`;
-  the newsletter endpoint has another, which works only there.
+  the newsletter endpoint has another, which works only there; so does
+  the picks endpoint, and that one can only read. A dashboard that
+  shows picks never holds a token that can start a gather or write to
+  the library.
 - **Newsletter text is untrusted.** Only allowlisted senders reach the
   model, the prompt frames the text as data, and the stories it returns
   are only written as Markdown (links are never fetched here).

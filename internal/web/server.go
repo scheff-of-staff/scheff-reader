@@ -62,6 +62,12 @@ type Config struct {
 	Newsletter  *newsletter.Processor
 	IntakeToken string
 
+	// PicksToken turns on GET /api/v1/picks (what to read next, with
+	// tracked links) for the host's dashboard. 16+ characters, different
+	// from the other three; it reads that one list and opens nothing
+	// else.
+	PicksToken string
+
 	// Now is the clock ("New today" is the last 24 hours). Nil = time.Now.
 	Now func() time.Time
 }
@@ -100,8 +106,12 @@ func New(cfg Config) (http.Handler, error) {
 	if cfg.IntakeToken != "" && (len(cfg.IntakeToken) < 16 || cfg.IntakeToken == cfg.Token || cfg.IntakeToken == cfg.APIToken) {
 		return nil, errors.New("web: the intake token must be at least 16 characters and differ from the sign-in and API tokens")
 	}
+	if cfg.PicksToken != "" && (len(cfg.PicksToken) < 16 || cfg.PicksToken == cfg.Token || cfg.PicksToken == cfg.APIToken || cfg.PicksToken == cfg.IntakeToken) {
+		return nil, errors.New("web: the picks token must be at least 16 characters and differ from the sign-in, API and intake tokens")
+	}
 	s := &server{cfg: cfg, auth: newAuth(cfg.Token, !cfg.InsecureCookie), linkKey: newLinkKey(cfg.Token)}
 	s.auth.apiToken = cfg.APIToken
+	s.auth.picksToken = cfg.PicksToken
 	if cfg.Newsletter != nil {
 		s.auth.intakeToken = cfg.IntakeToken
 	}
@@ -143,6 +153,9 @@ func New(cfg Config) (http.Handler, error) {
 	}
 	if s.auth.intakeToken != "" {
 		mux.HandleFunc("POST "+newsletterPath, s.handleAPINewsletter)
+	}
+	if s.auth.picksToken != "" {
+		mux.HandleFunc("GET "+picksPath, s.handleAPIPicks)
 	}
 
 	var h http.Handler = mux
