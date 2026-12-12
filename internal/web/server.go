@@ -70,6 +70,8 @@ type server struct {
 	cfg  Config
 	tpl  *template.Template
 	auth *auth
+	// linkKey signs tracked links (golink.go); nil without a token.
+	linkKey []byte
 
 	newsletterMu sync.Mutex // one newsletter at a time (the seen file)
 }
@@ -98,7 +100,7 @@ func New(cfg Config) (http.Handler, error) {
 	if cfg.IntakeToken != "" && (len(cfg.IntakeToken) < 16 || cfg.IntakeToken == cfg.Token || cfg.IntakeToken == cfg.APIToken) {
 		return nil, errors.New("web: the intake token must be at least 16 characters and differ from the sign-in and API tokens")
 	}
-	s := &server{cfg: cfg, auth: newAuth(cfg.Token, !cfg.InsecureCookie)}
+	s := &server{cfg: cfg, auth: newAuth(cfg.Token, !cfg.InsecureCookie), linkKey: newLinkKey(cfg.Token)}
 	s.auth.apiToken = cfg.APIToken
 	if cfg.Newsletter != nil {
 		s.auth.intakeToken = cfg.IntakeToken
@@ -127,6 +129,7 @@ func New(cfg Config) (http.Handler, error) {
 
 	mux.HandleFunc("GET /{$}", s.handleQueue)
 	mux.HandleFunc("GET /saved", s.handleSaved)
+	mux.HandleFunc("GET "+goPrefix+"{id}", s.handleGo)
 	mux.HandleFunc("POST /api/item", s.handleItem)
 	mux.HandleFunc("POST /api/unsave", s.handleUnsave)
 	mux.HandleFunc("POST /api/interests-add", s.handleInterestsAdd)

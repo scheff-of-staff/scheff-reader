@@ -444,6 +444,7 @@
         .q-source { padding: 1px 7px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-bg-sec); color: var(--color-primary); text-transform: lowercase; }
         .q-source.web { border-color: var(--color-accent); background: var(--color-bg-base); color: var(--color-accent-hover); }
         .q-score { padding: 1px 6px; border-radius: var(--radius-sm); background: var(--color-bg-sec); }
+        .q-opened { color: var(--color-accent-hover); }
         .q-summary { margin: var(--space-2) 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--color-text-main); }
         ul.q-bullets { margin: var(--space-2) 0 0; padding-left: 1.3em; font-size: 0.88rem; }
         .q-people { margin: var(--space-1) 0 0; font-size: 0.78rem; color: var(--color-text-muted); font-style: italic; }
@@ -515,12 +516,12 @@
         {{define "queue-item"}}
         <li class="q-item" data-path="{{.RelPath}}">
             <div class="q-head">
-                <a class="q-title" href="{{.URL}}" target="_blank" rel="noopener noreferrer" title="Open the source in a new tab">{{.Title}} ↗</a>
+                <a class="q-title" href="{{.Link}}" target="_blank" rel="noopener noreferrer" title="Opens {{.URL}} in a new tab">{{.Title}} ↗</a>
                 <span class="q-meta">
                     <span class="q-source {{.Source}}" title="Where this came from">{{.Source}}</span>
                     {{if .Interest}}<span class="q-interest" title="Which of your interests it matched">{{.Interest}}</span>{{end}}
                     {{if .Score}}<span class="q-score" title="Relevance to that interest, 0–10">{{.Score}}/10</span>{{end}}
-                    <span class="q-added">{{.Added}}</span>
+                    {{if .Opened}}<span class="q-added q-opened" title="Added {{.Added}}. You opened it {{.Opened}}.">opened {{.Opened}}</span>{{else}}<span class="q-added">{{.Added}}</span>{{end}}
                 </span>
             </div>
             {{if .Summary}}<p class="q-summary">{{.Summary}}</p>{{end}}
@@ -564,7 +565,7 @@
                 {{range .SavedItems}}
                 <li class="saved-item" data-saved-path="{{.RelPath}}">
                     <div class="saved-item-head">
-                        <a class="saved-item-title" href="{{.URL}}" target="_blank" rel="noopener noreferrer" title="Open the article in a new tab">{{.Title}} ↗</a>
+                        <a class="saved-item-title" href="{{.Link}}" target="_blank" rel="noopener noreferrer" title="Opens {{.URL}} in a new tab">{{.Title}} ↗</a>
                         <span class="saved-item-actions">
                             <span class="saved-item-meta">
                                 <span class="saved-interest">{{.Interest}}</span>

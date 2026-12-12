@@ -23,6 +23,8 @@ type queueItemView struct {
 	RelPath  string
 	Title    string
 	URL      string
+	Link     string // the tracked link the page uses for URL
+	Opened   string // relative time of the last open; "" if never
 	Source   string
 	Interest string
 	Score    int
@@ -36,6 +38,7 @@ type savedItemView struct {
 	RelPath      string
 	Title        string
 	URL          string
+	Link         string // the tracked link the page uses for URL
 	Interest     string
 	Score        int
 	SavedAt      string // relative time
@@ -52,12 +55,16 @@ type gatherView struct {
 }
 
 func (s *server) toQueueView(it store.Item) queueItemView {
-	return queueItemView{RelPath: it.RelPath, Title: it.Title, URL: it.URL, Source: it.Source, Interest: it.Interest,
+	v := queueItemView{RelPath: it.RelPath, Title: it.Title, URL: it.URL, Link: s.goLink(it.URL), Source: it.Source, Interest: it.Interest,
 		Score: int(it.Score), Summary: it.Summary, Bullets: it.Bullets, People: it.People, Added: s.relativeTime(it.AddedAt)}
+	if it.Opens > 0 {
+		v.Opened = s.relativeTime(it.LastOpenedAt)
+	}
+	return v
 }
 
 func (s *server) toSavedView(it store.Item) savedItemView {
-	return savedItemView{RelPath: it.RelPath, Title: it.Title, URL: it.URL, Interest: it.Interest, Score: int(it.Score),
+	return savedItemView{RelPath: it.RelPath, Title: it.Title, URL: it.URL, Link: s.goLink(it.URL), Interest: it.Interest, Score: int(it.Score),
 		SavedAt: s.relativeTime(it.SavedAt), Source: it.Source, SenderLabel: it.SenderLabel, Reason: it.Reason,
 		SourceDigest: it.SourceDigest}
 }

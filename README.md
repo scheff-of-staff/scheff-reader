@@ -17,7 +17,8 @@ gather, run on request, and newsletter intake (stories from allowlisted
 newsletter emails, delivered by
 [scheff-intake](https://github.com/scheff-of-staff/scheff-intake)), and
 saving links to the library for an orchestrator (`POST /api/v1/saved`),
-so the reader is the only writer of its folder.
+so the reader is the only writer of its folder. Source links go through
+the reader, which records what you opened ([tracked links](#tracked-links)).
 
 ## The gather
 
@@ -113,6 +114,41 @@ written. One message
 is processed at a time. The endpoint is off unless `READER_INTAKE_TOKEN`
 is set, and that token opens nothing else.
 
+## Tracked links
+
+A reading list should know what was read. Every source link on the
+reader's pages goes through the reader:
+
+```
+/go/<id>?t=<signature>
+```
+
+Following one writes the open into the item's own file, then forwards
+(302) to the article:
+
+```
+opened_at: 2026-11-22T07:10:00.000Z
+last_opened_at: 2026-11-23T19:02:11.000Z
+opens: 2
+```
+
+- `<id>` is the first 16 hex characters of the SHA-256 of the item's
+  URL (trimmed, `#fragment` dropped). It names the article, not the
+  file, so a link keeps working after the item is saved, done or
+  expired, and the three fields move with it.
+- The link works **without signing in**. It is made to be followed from
+  places that hold no session, such as a link in a message opened in a
+  mail app's browser. The signature stands in for the session; the
+  [Security](#security) section says what it grants.
+- Only a `GET` counts. A `HEAD` (a link checker, a preview) is
+  forwarded and not recorded. The count stops at 9999.
+- The queue shows "opened 2h ago" in place of the added time, and a
+  link's tooltip shows where it leads.
+- Rotating `READER_TOKEN` ends every link made under the old token;
+  the pages carry fresh ones as soon as they load.
+- With no sign-in token (`READER_ALLOW_NO_AUTH=1`) there is nothing to
+  sign with, and links are plain `/go/<id>`.
+
 ## Run it
 
 Locally, against any folder (no sign-in, localhost only):
@@ -126,7 +162,7 @@ As a container (how a Scheff host runs it):
 ```
 docker run --rm -p 127.0.0.1:8446:8446 --user 1000:1000 \
   -e READER_ROOT=/data -e READER_TOKEN="$(openssl rand -hex 24)" \
-  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.5.2
+  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.6.0
 ```
 
 Configuration is environment-only; see
@@ -152,6 +188,19 @@ publishes by hand after `docker login ghcr.io`.
   in use stays signed in. Other services send
   `Authorization: Bearer <token>`.
 - **Cross-site writes are refused** (Go's `CrossOriginProtection`).
+- **A tracked link is its own credential, and a small one.** `/go/<id>`
+  answers without a session, as sign-in, the health check and the
+  static files do, and it is the only one of those that touches the
+  list. Whoever holds a link can count one open of one item and learn
+  that item's address; nothing else. The signature is an HMAC-SHA256 over
+  the id (128 bits kept), keyed from the sign-in token and never the
+  token itself, compared in constant time, and required even from a
+  signed-in browser. The destination is the item's stored URL, never a
+  parameter, and only `http(s)` with a host, so it can't be used to
+  redirect anywhere the list doesn't already point. Every refusal is
+  the same 404. The redirect is never cached and sends no referrer, so
+  the article's site doesn't learn the reader's address. Only a single
+  path segment under `/go/` skips the sign-in.
 - **Item text is untrusted.** Titles, summaries and links come from the
   web and newsletters; every page escapes them, and `javascript:` links
   are neutralised by Go's `html/template`.
@@ -205,6 +254,9 @@ added_at: 2026-11-22T06:30:00.000Z
 published_at: "…"
 people: ["…"]
 via: direct
+opened_at: 2026-11-22T07:10:00.000Z
+last_opened_at: 2026-11-23T19:02:11.000Z
+opens: 2
 ---
 
 ## Title
@@ -231,6 +283,11 @@ Queue items older than 14 days (by `added_at`) move to the archive as
 `expired`. A URL already in any folder or on the discard list is never
 added again.
 
+`opened_at`, `last_opened_at` and `opens` are the reader's own: absent
+until the source link is first followed ([tracked links](#tracked-links)),
+and kept by every action above, so an expired item still says whether
+it was read.
+
 ## Rules the store enforces
 
 - **Writes stay in scope.** Item paths are built from a known folder and
@@ -255,6 +312,9 @@ node); the tests compare against them byte for byte.
 
 Intended differences: in `reading_sources.md`, text after ` #` on a
 feed line is a comment (the workflow treated it as part of the URL).
+The three open fields (`opened_at`, `last_opened_at`, `opens`) are new
+with 0.6.0: no workflow wrote them, and they appear only once a link
+is followed.
 Saved links: multi-line text is folded to one line, a link already in
 `saved/` isn't saved again (capture saved it twice), a name clash gets
 `-2` rather than overwriting (capture overwrote), and brief links are
