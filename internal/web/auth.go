@@ -32,6 +32,9 @@ type auth struct {
 	// intakeToken, when set, is the only credential the newsletter
 	// endpoint accepts, and it opens nothing else.
 	intakeToken string
+	// picksToken, when set, is the only credential the picks endpoint
+	// accepts, and it opens nothing else.
+	picksToken string
 }
 
 func newAuth(token string, secure bool) *auth {
@@ -101,8 +104,20 @@ func (a *auth) middleware(next http.Handler) http.Handler {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "intake token required"})
 			return
 		}
+		if a.picksToken != "" && r.URL.Path == picksPath {
+			if bearerIs(r, a.picksToken) {
+				next.ServeHTTP(w, r)
+				return
+			}
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "picks token required"})
+			return
+		}
 		if a.intakeToken != "" && bearerIs(r, a.intakeToken) {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "the intake token only opens " + newsletterPath})
+			return
+		}
+		if a.picksToken != "" && bearerIs(r, a.picksToken) {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "the picks token only opens " + picksPath})
 			return
 		}
 		if a.apiToken != "" && strings.HasPrefix(r.URL.Path, "/api/v1/") {

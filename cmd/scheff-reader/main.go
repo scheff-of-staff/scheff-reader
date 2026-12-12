@@ -82,6 +82,10 @@ func main() {
 	if intakeToken != "" {
 		log.Print("newsletter intake on at /api/v1/newsletter (READER_INTAKE_TOKEN set)")
 	}
+	picksToken := os.Getenv("READER_PICKS_TOKEN")
+	if picksToken != "" {
+		log.Print("picks on at /api/v1/picks (READER_PICKS_TOKEN set)")
+	}
 
 	h, err := web.New(web.Config{
 		Store:          st,
@@ -93,6 +97,7 @@ func main() {
 		APIToken:       apiToken,
 		Newsletter:     nl,
 		IntakeToken:    intakeToken,
+		PicksToken:     picksToken,
 	})
 	if err != nil {
 		log.Fatal(err)

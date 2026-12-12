@@ -7,7 +7,6 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"net/url"
 
 	"github.com/scheff-of-staff/scheff-reader/internal/store"
 )
@@ -63,13 +62,6 @@ func (s *server) goLink(itemURL string) string {
 	return goPrefix + id + "?t=" + s.linkSig(id)
 }
 
-// webAddress reports whether u is an absolute http(s) URL with a host:
-// the only kind of destination a tracked link forwards to.
-func webAddress(u string) bool {
-	p, err := url.Parse(u)
-	return err == nil && (p.Scheme == "http" || p.Scheme == "https") && p.Host != ""
-}
-
 // handleGo records the open and forwards to the item's source. It runs
 // without a session (see public); the signature is checked here.
 func (s *server) handleGo(w http.ResponseWriter, r *http.Request) {
@@ -79,7 +71,7 @@ func (s *server) handleGo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	it, err := s.cfg.Store.FindByID(id)
-	if errors.Is(err, store.ErrNotFound) || (err == nil && !webAddress(it.URL)) {
+	if errors.Is(err, store.ErrNotFound) || (err == nil && !store.IsWebURL(it.URL)) {
 		http.NotFound(w, r)
 		return
 	}
