@@ -144,9 +144,11 @@ func (a *auth) middleware(next http.Handler) http.Handler {
 			return
 		}
 		if r.Method == http.MethodGet && !strings.HasPrefix(r.URL.Path, "/api/") {
+			logAuth(r, "sign-in asked for: "+a.why(r))
 			http.Redirect(w, r, "/login?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
 			return
 		}
+		logAuth(r, "request refused: "+a.why(r))
 		// An htmx action after the session expired: send the page to
 		// the sign-in form instead of failing silently.
 		if r.Header.Get("HX-Request") == "true" {
@@ -191,6 +193,7 @@ func (s *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !equal(r.PostFormValue("token"), s.auth.token) {
+		logAuth(r, s.auth.refusedSignIn(r.PostFormValue("token")))
 		time.Sleep(400 * time.Millisecond) // blunt guessing; tailnet-only anyway
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusUnauthorized)
@@ -198,10 +201,12 @@ func (s *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.auth.setSession(w)
+	logAuth(r, "signed in")
 	http.Redirect(w, r, next, http.StatusSeeOther)
 }
 
 func (s *server) handleLogout(w http.ResponseWriter, r *http.Request) {
+	logAuth(r, "signed out")
 	http.SetCookie(w, &http.Cookie{
 		Name: sessionCookie, Value: "", Path: "/", MaxAge: -1,
 		HttpOnly: true, Secure: s.auth.secure, SameSite: http.SameSiteStrictMode,

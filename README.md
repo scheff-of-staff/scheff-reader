@@ -238,6 +238,18 @@ publishes by hand after `docker login ghcr.io`.
   token itself. It lasts 30 days from the last page opened, so a browser
   in use stays signed in. Other services send
   `Authorization: Bearer <token>`.
+- **Sign-in leaves a trail, without the secret.** The log has one line
+  for a sign-in, a refused sign-in (only whether the length was right),
+  a sign-out, and each request turned away: `auth: sign-in asked for:
+  no session cookie (site=same-site, device=iphone)`. The reason is one
+  of "no session cookie", "session cookie doesn't match" (the token
+  changed since that browser signed in) or "bearer token doesn't
+  match". `site` is how the browser classed the request (its
+  `Sec-Fetch-Site` header, one of its four values); `device` is a
+  coarse kind (iphone, ipad, android, mac, windows, linux, other).
+  Nothing a request carries is copied in: no token, cookie value,
+  address or raw header. So "it keeps asking for the token" can be
+  answered from the log. A browser that is signed in adds no lines.
 - **Cross-site writes are refused** (Go's `CrossOriginProtection`).
 - **A tracked link is its own credential, and a small one.** `/go/<id>`
   answers without a session, as sign-in, the health check and the
@@ -274,8 +286,9 @@ publishes by hand after `docker login ghcr.io`.
 - **Newsletter text is untrusted.** Only allowlisted senders reach the
   model, the prompt frames the text as data, and the stories it returns
   are only written as Markdown (links are never fetched here).
-- **Logs carry metadata only**: the action and the file name, or a
-  run's counts, never an item's text or a topic.
+- **Logs carry metadata only**: the action and the file name, a
+  run's counts, or a sign-in verdict; never an item's text, a topic or
+  a credential.
 - Run it behind TLS (Tailscale Serve, a reverse proxy) on a private
   network. It is a single-reader tool, not a multi-user service.
 
