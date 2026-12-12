@@ -85,6 +85,8 @@ func (s *server) handleGo(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		if err := s.cfg.Store.RecordOpen(it.Folder, it.Name); err != nil {
 			log.Printf("go: record open %s: %v", id, err)
+		} else {
+			log.Printf("go: opened %s/%s", it.Folder, it.Name)
 		}
 	}
 	w.Header().Set("Referrer-Policy", "no-referrer")
