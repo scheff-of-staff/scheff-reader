@@ -216,7 +216,7 @@
             {{range .SavedItems}}
             <li class="saved-row" data-saved-path="{{.RelPath}}">
                 <div class="saved-row-head">
-                    <a class="saved-row-title" href="{{.URL}}" target="_blank" rel="noopener noreferrer" title="Open the article in a new tab">{{.Title}} ↗</a>
+                    <a class="saved-row-title" href="{{.Link}}" target="_blank" rel="noopener noreferrer" title="Opens {{.URL}} in a new tab">{{.Title}} ↗</a>
                     <span class="saved-row-meta">
                         {{if eq .Source "newsletter"}}<span class="saved-row-badge newsletter" title="Extracted from a forwarded newsletter">{{if .SenderLabel}}{{.SenderLabel}}{{else}}newsletter{{end}}</span>{{end}}
                         {{if .Interest}}<span class="interest">{{.Interest}}</span>{{end}}

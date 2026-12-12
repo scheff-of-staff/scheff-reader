@@ -81,7 +81,13 @@ func bearerIs(r *http.Request, token string) bool {
 	return strings.HasPrefix(h, "Bearer ") && equal(strings.TrimPrefix(h, "Bearer "), token)
 }
 
+// public paths need no session. A tracked link (golink.go) is on the
+// list because it carries its own signature, checked by its handler:
+// exactly one segment under /go/, so nothing else rides along.
 func public(path string) bool {
+	if rest, ok := strings.CutPrefix(path, goPrefix); ok {
+		return rest != "" && !strings.Contains(rest, "/")
+	}
 	return path == "/healthz" || path == "/login" || path == "/favicon.ico" || strings.HasPrefix(path, "/static/")
 }
 

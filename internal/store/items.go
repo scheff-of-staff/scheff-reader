@@ -17,6 +17,7 @@ type Item struct {
 	Folder  string // queue | saved | archive
 	Name    string // file name
 	RelPath string // vault-relative path
+	ID      string // ItemID(URL): stable across folders and renames
 
 	Kind        string
 	URL         string
@@ -33,6 +34,11 @@ type Item struct {
 	SavedAt       time.Time // saved; file time when missing
 	ArchivedAt    time.Time
 	ArchiveReason string // done | discarded | expired
+
+	// Opens of the source link (RecordOpen); zero until the first.
+	OpenedAt     time.Time
+	LastOpenedAt time.Time
+	Opens        int
 
 	SourceDigest      string // legacy per-day digest the item came from
 	Reason            string // why it was saved (brief, capture)
@@ -136,6 +142,9 @@ func parseItem(raw string) Item {
 		it.SavedAt, _ = parseJSDate(get("saved_at"))
 		it.ArchivedAt, _ = parseJSDate(get("archived_at"))
 		it.ArchiveReason = get("archive_reason")
+		it.OpenedAt, _ = parseJSDate(get("opened_at"))
+		it.LastOpenedAt, _ = parseJSDate(get("last_opened_at"))
+		it.Opens, _ = strconv.Atoi(get("opens"))
 		it.SourceDigest = get("source_digest")
 		it.Reason = get("reason")
 		it.SenderLabel = senderDisplayName(get("source_email_from"))
@@ -181,6 +190,7 @@ func parseItem(raw string) Item {
 	if it.Title == "" {
 		it.Title = it.URL
 	}
+	it.ID = ItemID(it.URL)
 	return it
 }
 
