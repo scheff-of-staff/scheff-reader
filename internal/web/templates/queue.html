@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Reading — Scheff Reader</title>
+    <title>Reading — {{siteName}}</title>
     <link rel="icon" href="/static/favicon.png">
     <link rel="stylesheet" href="/static/tokens.css">
     <style>
@@ -472,6 +472,26 @@
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
+    {{/* The header inside a host's menu (READER_HOST_MENU); the saved
+         page uses it too. Without a menu the header below is unchanged. */ -}}
+    {{define "host-header"}}
+        <header class="site">
+            <img class="logo" src="/static/logo.png" alt="">
+            <h1>{{siteName}}</h1>
+            <nav aria-label="{{siteName}}">
+                {{range hostMenu}}<a href="{{.Href}}"{{if .Self}} class="current"{{end}}>{{.Label}}</a>
+                {{end}}
+            </nav>
+        </header>
+        <nav class="subnav" aria-label="{{selfLabel}}">
+            <div class="subnav-inner">
+                <a href="/"{{if eq .Page "queue"}} class="current" aria-current="page"{{end}}>Queue</a>
+                <a href="/saved"{{if eq .Page "saved"}} class="current" aria-current="page"{{end}}>Saved</a>
+                {{if .Auth}}<form method="post" action="/logout" class="signout"><button type="submit">Sign out</button></form>{{end}}
+            </div>
+        </nav>
+    {{end}}
+    {{if hostMenu}}{{template "host-header" (pageHeader "queue" .Auth)}}{{else}}
     <header class="site">
         <img class="logo" src="/static/logo.png" alt="">
         <h1>Scheff Reader</h1>
@@ -482,6 +502,7 @@
             {{if .Auth}}<form method="post" action="/logout" class="signout"><button type="submit">Sign out</button></form>{{end}}
         </nav>
     </header>
+    {{end}}
     <main>
         <h1 class="page-title">Reading</h1>
         <div class="page-hint">
