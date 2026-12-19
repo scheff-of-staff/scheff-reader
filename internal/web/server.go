@@ -2,7 +2,8 @@
 // saved library and the interests manager, plus the small form API the
 // pages call (item actions, unsave, interests add/remove).
 //
-// Every request is authenticated (token cookie or bearer) unless the
+// Every request is authenticated (token cookie, bearer, or the
+// operator's tailnet login behind Tailscale Serve) unless the
 // operator explicitly opts out, and every state-changing request must
 // come from the reader's own pages (net/http CrossOriginProtection).
 // All file access goes through internal/store, which owns path scoping.
@@ -74,6 +75,10 @@ type Config struct {
 	// else.
 	PicksToken string
 
+	// Tailnet lets the operator in by their tailnet login behind
+	// Tailscale Serve (tailnet.go). Zero = off.
+	Tailnet TailnetConfig
+
 	// Now is the clock ("New today" is the last 24 hours). Nil = time.Now.
 	Now func() time.Time
 }
@@ -115,6 +120,10 @@ func New(cfg Config) (http.Handler, error) {
 	if cfg.PicksToken != "" && (len(cfg.PicksToken) < 16 || cfg.PicksToken == cfg.Token || cfg.PicksToken == cfg.APIToken || cfg.PicksToken == cfg.IntakeToken) {
 		return nil, errors.New("web: the picks token must be at least 16 characters and differ from the sign-in, API and intake tokens")
 	}
+	tailnet, err := newTailnetID(cfg.Tailnet)
+	if err != nil {
+		return nil, err
+	}
 	if err := checkHostName(cfg.HostName); err != nil {
 		return nil, fmt.Errorf("web: %w", err)
 	}
@@ -125,6 +134,7 @@ func New(cfg Config) (http.Handler, error) {
 	}
 	s := &server{cfg: cfg, auth: newAuth(cfg.Token, !cfg.InsecureCookie), linkKey: newLinkKey(cfg.Token)}
 	s.auth.apiToken = cfg.APIToken
+	s.auth.tailnet = tailnet
 	s.auth.picksToken = cfg.PicksToken
 	if cfg.Newsletter != nil {
 		s.auth.intakeToken = cfg.IntakeToken

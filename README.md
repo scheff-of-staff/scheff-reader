@@ -213,7 +213,7 @@ As a container (how a Scheff host runs it):
 ```
 docker run --rm -p 127.0.0.1:8446:8446 --user 1000:1000 \
   -e READER_ROOT=/data -e READER_TOKEN="$(openssl rand -hex 24)" \
-  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.7.0
+  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.8.0
 ```
 
 Configuration is environment-only; see
@@ -242,6 +242,38 @@ The reader refuses to start on a menu it can't show safely: more than
 http or https address or that carries a user name, or anything but one
 entry for the reader itself.
 
+**Tailnet sign-in (0.8.0).** Behind [Tailscale Serve](https://tailscale.com/kb/1312/serve),
+the reader can let one tailnet login in with no token to type, on every
+device signed in to that login: phone and tablet as well as laptop.
+Serve adds the visitor's login to each request it hands on
+(`Tailscale-User-Login`) and drops any copy the visitor sent. Anything
+else that can reach the reader could send that header too, so the
+reader believes it only on a connection Serve made: one that arrives on
+a network only the reader and the host are on, from that network's
+gateway, which is where the host's connections come from.
+
+```
+READER_TAILNET_LOGIN=you@example.com
+READER_TAILNET_PROXY=172.30.246.1
+READER_TAILNET_NETWORK=172.30.246.0/29
+```
+
+The login turns it on and then needs the other two; the reader refuses
+to start without them or on a proxy outside the network. In Docker,
+make that network its own small bridge with a fixed subnet and gateway,
+attach only the reader, publish the reader's port on the host's
+loopback for Serve, and give the network the highest `gw_priority` so
+the published port lands on it. Don't use a network other containers
+share: one of them could answer for its gateway. If the connection
+comes another way, the header is ignored and the sign-in page asks for
+the token as before. The login is compared without regard to case, and
+an RFC 2047 encoded value is decoded first.
+
+The login opens the pages and their actions, like the session cookie.
+It does not open `/api/v1/` or the intake and picks endpoints: those
+take their own tokens only. Sign out ends a cookie; a browser that the
+login lets in stays in.
+
 **Published images.** `ghcr.io/scheff-of-staff/scheff-reader` has amd64 and arm64
 builds of each release, so a server can pull instead of `make ship`.
 Releases come from GitHub Actions
@@ -260,13 +292,22 @@ publishes by hand after `docker login ghcr.io`.
   token itself. It lasts 30 days from the last page opened, so a browser
   in use stays signed in. Other services send
   `Authorization: Bearer <token>`.
+- **The tailnet login counts only on Serve's path** (off unless
+  `READER_TAILNET_LOGIN` is set). It is believed only on a connection
+  from the configured gateway arriving on the configured front network,
+  never from the stack's shared network, and it opens pages, not the
+  token-only endpoints.
 - **Sign-in leaves a trail, without the secret.** The log has one line
   for a sign-in, a refused sign-in (only whether the length was right),
   a sign-out, and each request turned away: `auth: sign-in asked for:
   no session cookie (site=same-site, device=iphone)`. The reason is one
   of "no session cookie", "session cookie doesn't match" (the token
   changed since that browser signed in) or "bearer token doesn't
-  match". `site` is how the browser classed the request (its
+  match". With the tailnet login on, a cookie reason gains
+  `tailnet=` and why the login didn't count: `not-via-serve` (the
+  connection didn't come through Serve's network), `no-login` (Serve
+  sent none: a tagged device, or Funnel) or `other-login`. The login
+  itself is never logged. `site` is how the browser classed the request (its
   `Sec-Fetch-Site` header, one of its four values); `device` is a
   coarse kind (iphone, ipad, android, mac, windows, linux, other).
   Nothing a request carries is copied in: no token, cookie value,
