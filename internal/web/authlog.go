@@ -56,10 +56,15 @@ func (a *auth) why(r *http.Request) string {
 	if strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
 		return "bearer token doesn't match"
 	}
+	cookie := "session cookie doesn't match"
 	if _, err := r.Cookie(sessionCookie); err != nil {
-		return "no session cookie"
+		cookie = "no session cookie"
 	}
-	return "session cookie doesn't match"
+	if a.tailnet != nil {
+		_, why := a.tailnet.check(r)
+		cookie += ", tailnet=" + why
+	}
+	return cookie
 }
 
 // refusedSignIn says how a refused token differed, without the token:

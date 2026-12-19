@@ -87,6 +87,16 @@ func main() {
 		log.Print("picks on at /api/v1/picks (READER_PICKS_TOKEN set)")
 	}
 
+	tailnet := web.TailnetConfig{
+		Login:   os.Getenv("READER_TAILNET_LOGIN"),
+		Proxy:   os.Getenv("READER_TAILNET_PROXY"),
+		Network: os.Getenv("READER_TAILNET_NETWORK"),
+	}
+	if tailnet.Login != "" {
+		// The login itself stays out of the log.
+		log.Printf("tailnet login on: Serve's connections from %s on %s (READER_TAILNET_LOGIN set)", tailnet.Proxy, tailnet.Network)
+	}
+
 	hostMenu, err := web.ParseHostMenu(os.Getenv("READER_HOST_MENU"))
 	if err != nil {
 		log.Fatalf("READER_HOST_MENU: %v", err)
@@ -108,6 +118,7 @@ func main() {
 		Newsletter:     nl,
 		IntakeToken:    intakeToken,
 		PicksToken:     picksToken,
+		Tailnet:        tailnet,
 	})
 	if err != nil {
 		log.Fatal(err)
