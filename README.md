@@ -148,6 +148,11 @@ opens: 2
   the queue page asks for the row again (`GET /api/item-row`) shortly
   after the click and when you come back to its tab: the row says
   "opened" without a reload (0.6.1).
+- An opened row is marked: a plainer card and an "opened 2h ago" pill.
+  **Hide opened** above the lists folds the opened rows away; the choice
+  is kept in the browser (localStorage, this device only), the count
+  beside it follows the rows, and a row folds as soon as its open is
+  recorded. A section whose rows are all folded says so (0.8.1).
 - Each recorded open is one log line with the file's name.
 - Rotating `READER_TOKEN` ends every link made under the old token;
   the pages carry fresh ones as soon as they load.
@@ -213,7 +218,7 @@ As a container (how a Scheff host runs it):
 ```
 docker run --rm -p 127.0.0.1:8446:8446 --user 1000:1000 \
   -e READER_ROOT=/data -e READER_TOKEN="$(openssl rand -hex 24)" \
-  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.8.0
+  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.8.1
 ```
 
 Configuration is environment-only; see
