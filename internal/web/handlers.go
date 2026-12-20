@@ -77,6 +77,7 @@ func (s *server) handleQueue(w http.ResponseWriter, r *http.Request) {
 		Auth       bool
 		NewToday   []queueItemView
 		Queue      []queueItemView
+		Opened     int // queue items opened at least once, for "Hide opened"
 		Gather     gatherView
 		GatherAgo  string
 		SavedItems []savedItemView
@@ -109,6 +110,9 @@ func (s *server) handleQueue(w http.ResponseWriter, r *http.Request) {
 	}
 	cutoff := s.now().Add(-24 * time.Hour)
 	for _, it := range items {
+		if it.Opens > 0 {
+			data.Opened++
+		}
 		if it.AddedAt.After(cutoff) {
 			data.NewToday = append(data.NewToday, s.toQueueView(it))
 		} else {

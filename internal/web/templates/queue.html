@@ -444,7 +444,17 @@
         .q-source { padding: 1px 7px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-bg-sec); color: var(--color-primary); text-transform: lowercase; }
         .q-source.web { border-color: var(--color-accent); background: var(--color-bg-base); color: var(--color-accent-hover); }
         .q-score { padding: 1px 6px; border-radius: var(--radius-sm); background: var(--color-bg-sec); }
-        .q-opened { color: var(--color-accent-hover); }
+        .q-opened { padding: 1px 7px; border-radius: var(--radius-sm); border: 1px solid var(--color-accent); color: var(--color-accent-hover); }
+        /* An opened item: marked on its row, and folded away while
+           "Hide opened" is on (a class on body, kept in the browser). */
+        li.q-item.opened { background: var(--color-bg-base); box-shadow: none; }
+        body.hide-opened li.q-item.opened { display: none; }
+        .q-tools { display: flex; justify-content: flex-end; margin: 0 0 var(--space-3); }
+        .q-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: 0.85rem; color: var(--color-text-muted); cursor: pointer; }
+        .q-toggle input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--color-accent); }
+        .q-toggle .q-count { margin-left: 0; }
+        p.q-all-opened { display: none; }
+        body.hide-opened ul.q-list:not(:has(li.q-item:not(.opened))) + p.q-all-opened { display: block; }
         .q-summary { margin: var(--space-2) 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--color-text-main); }
         ul.q-bullets { margin: var(--space-2) 0 0; padding-left: 1.3em; font-size: 0.88rem; }
         .q-people { margin: var(--space-1) 0 0; font-size: 0.78rem; color: var(--color-text-muted); font-style: italic; }
@@ -513,12 +523,21 @@
             {{if .CanGather}}<div class="gather-now">{{if .Gathering}}<span class="gather-result"><span class="gather-poll" role="status" hx-get="/api/gather-state" hx-trigger="load delay:4s" hx-target="this" hx-swap="outerHTML"><span class="form-result ok">A gather is running; its new items show up here when it's done.</span></span></span>{{else}}<form method="post" action="/api/gather" hx-post="/api/gather" hx-target="find .gather-result" hx-swap="innerHTML"><button type="submit" class="q-btn" title="Run the gather now instead of waiting for the morning: web search on your interests, plus your feeds">Gather now</button><span class="gather-result"></span></form>{{end}}</div>{{end}}
         </div>
 
+        {{/* The switch stays outside the swapped block, so it survives
+             "Show N new"; the script keeps its count current. */}}
+        <div class="q-tools">
+            <label class="q-toggle" for="hide-opened" title="Fold away the items you have opened; the choice is remembered on this device">
+                <input type="checkbox" id="hide-opened"> Hide opened <span class="q-count" id="count-opened">{{.Opened}}</span>
+            </label>
+        </div>
+
         {{/* "Show N new" after a gather swaps this block in place. */}}
         <div id="queue-lists">
         <section class="q-section">
             <h2 class="q-heading">New today <span class="q-count" id="count-new">{{len .NewToday}}</span></h2>
             {{if .NewToday}}
             <ul class="q-list">{{range .NewToday}}{{template "queue-item" .}}{{end}}</ul>
+            <p class="reading-empty q-all-opened">All of today's are opened.</p>
             {{else}}
             <p class="reading-empty">Nothing new in the last 24 hours.</p>
             {{end}}
@@ -528,6 +547,7 @@
             <h2 class="q-heading">Your queue <span class="q-count" id="count-queue">{{len .Queue}}</span></h2>
             {{if .Queue}}
             <ul class="q-list">{{range .Queue}}{{template "queue-item" .}}{{end}}</ul>
+            <p class="reading-empty q-all-opened">Everything left here is opened.</p>
             {{else}}
             <p class="reading-empty">Queue's clear.</p>
             {{end}}
@@ -535,7 +555,7 @@
         </div>
 
         {{define "queue-item"}}
-        <li class="q-item" data-path="{{.RelPath}}">
+        <li class="q-item{{if .Opened}} opened{{end}}" data-path="{{.RelPath}}">
             <div class="q-head">
                 <a class="q-title" href="{{.Link}}" target="_blank" rel="noopener noreferrer" title="Opens {{.URL}} in a new tab">{{.Title}} ↗</a>
                 <span class="q-meta">
@@ -677,6 +697,27 @@
                 Object.keys(waiting).forEach(refresh);
                 waiting = {};
             });
+        })();
+
+        // "Hide opened" is the browser's choice: a class on body does
+        // the hiding, localStorage keeps it, and the count follows the
+        // rows (a refreshed row may have just become opened).
+        (function () {
+            var box = document.getElementById('hide-opened');
+            if (!box) return;
+            var key = 'reader.hideOpened';
+            function apply() { document.body.classList.toggle('hide-opened', box.checked); }
+            function recount() {
+                var el = document.getElementById('count-opened');
+                if (el) el.textContent = document.querySelectorAll('li.q-item.opened').length;
+            }
+            try { box.checked = localStorage.getItem(key) === '1'; } catch (e) {}
+            apply();
+            box.addEventListener('change', function () {
+                try { localStorage.setItem(key, box.checked ? '1' : '0'); } catch (e) {}
+                apply();
+            });
+            document.body.addEventListener('htmx:afterSwap', recount);
         })();
     </script>
 </body>
