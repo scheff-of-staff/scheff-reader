@@ -1,5 +1,5 @@
 // Package forager is a thin client for the forager gather service
-// (github.com/scheff-of-staff/scheff-forager, contract 0.5). The reader uses
+// (github.com/scheff-of-staff/scheff-forager, contract 0.6). The reader uses
 // it for web search per interest (provider "tavily") and to fetch and
 // summarise RSS matches (provider "seeds"), with its own caller token.
 //
@@ -16,6 +16,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/scheff-of-staff/scheff-reader/internal/usage"
 )
 
 // Scope bounds a run.
@@ -74,10 +76,21 @@ func New(baseURL, token string) *Client {
 	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), Token: token, HTTP: &http.Client{Timeout: 330 * time.Second}}
 }
 
-// Gather runs one request. A non-200 answer is an error whose message
-// matches the workflow's ("forager HTTP <code>: <body start>").
+// labelled is a request with the usage labels the context carries
+// (contract 0.6), each left out when there are none: an older forager
+// refuses fields it doesn't know.
+type labelled struct {
+	Request
+	Tags    []string `json:"tags,omitempty"`
+	Session string   `json:"session,omitempty"`
+}
+
+// Gather runs one request, with ctx's usage labels, which forager puts
+// on the model calls it makes for it. A non-200 answer is an error whose
+// message matches the workflow's ("forager HTTP <code>: <body start>").
 func (c *Client) Gather(ctx context.Context, req Request) (*Result, error) {
-	body, err := json.Marshal(req)
+	labels := usage.From(ctx).Clean()
+	body, err := json.Marshal(labelled{Request: req, Tags: labels.Tags, Session: labels.Session})
 	if err != nil {
 		return nil, err
 	}

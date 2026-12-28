@@ -57,8 +57,10 @@ The run is ported from the n8n workflow it replaces; a full run of the
 workflow's own JavaScript (with the network faked) is in
 `internal/store/testdata/parity/gather_full`, and the Go gather must
 match it: the same requests to forager and the model, the same files,
-the same state. Two intended differences: a ` # comment` after a feed
-URL is a comment, and titles have newlines folded to spaces.
+the same state. Three intended differences: a ` # comment` after a feed
+URL is a comment, titles have newlines folded to spaces, and each call
+carries [usage labels](#usage-labels) (0.9.0), which the workflow
+didn't send.
 
 ## Saving links (for an orchestrator)
 
@@ -205,6 +207,34 @@ curl -H "Authorization: Bearer $READER_PICKS_TOKEN" 'https://reader.example/api/
   reads this one list and opens nothing else, and no other token opens
   it.
 
+## Usage labels
+
+Every model call carries labels (0.9.0), so a gateway that keeps a
+spend log ([LiteLLM](https://docs.litellm.ai/) does) can show what
+reading costs and which step spent it. Tags go in the `x-litellm-tags`
+header, comma-separated, and a gather run's calls share one session in
+`x-litellm-session-id`; a gateway that doesn't read them ignores them.
+
+| Call | Tags | Session |
+|---|---|---|
+| Scoring RSS items (gather) | `service:reader` `kind:reading` `stage:classify` | `reading/gather/<run>` |
+| Pulling a newsletter's stories | `service:reader` `kind:reading` `stage:newsletter` | none |
+
+`<run>` is the time the run started, in UTC (`20261227T030000Z`). A
+gather's requests to forager carry `service:reader`, `kind:reading`
+and the run's session as `tags` and `session`, and forager puts them on
+the model calls it makes for those requests, with its own
+`service:forager` and `stage:gather-score`. So one session holds
+everything a run spent: scoring the web results, scoring the RSS items
+and summarising the matches. That needs forager 0.6 or newer: an older
+one refuses the fields, and the run's web search and RSS summaries fail
+with a warning each.
+
+Labels are fixed words and the run's start time, never an interest, a
+title, a sender or any text, and the model never sees them. Each is
+checked against the shared shape (`key:value`, a lower-case key, a
+value of letters, digits and `._/-`) before it is sent.
+
 ## Run it
 
 Locally, against any folder (no sign-in, localhost only):
@@ -218,7 +248,7 @@ As a container (how a Scheff host runs it):
 ```
 docker run --rm -p 127.0.0.1:8446:8446 --user 1000:1000 \
   -e READER_ROOT=/data -e READER_TOKEN="$(openssl rand -hex 24)" \
-  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.8.1
+  -v ~/reading:/data ghcr.io/scheff-of-staff/scheff-reader:0.9.0
 ```
 
 Configuration is environment-only; see
@@ -357,6 +387,10 @@ publishes by hand after `docker login ghcr.io`.
 - **Logs carry metadata only**: the action and the file name, a
   run's counts, or a sign-in verdict; never an item's text, a topic or
   a credential.
+- **Usage labels carry no content.** The labels on each model call and
+  forager request (see [Usage labels](#usage-labels)) are fixed words
+  and a run's start time, checked against a strict shape before they
+  are sent: never an interest, a title, a sender or any text.
 - **A host menu comes from the operator's settings only.** Its labels
   and addresses are read once at start, never from a request; labels
   are escaped, and an address must be a full http or https address
