@@ -15,6 +15,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/scheff-of-staff/scheff-reader/internal/usage"
 )
 
 // Client posts chat-completion requests.
@@ -37,6 +39,7 @@ var (
 
 // JSON sends system + user at temperature 0 with response_format
 // json_object and decodes the reply into out. An empty reply is {}.
+// The usage labels ctx carries go along as headers.
 func (c *Client) JSON(ctx context.Context, system, user string, maxTokens int, out any) error {
 	if c.BaseURL == "" || c.APIKey == "" || c.Model == "" {
 		return unavailableError{errors.New("model endpoint not configured")}
@@ -55,6 +58,7 @@ func (c *Client) JSON(ctx context.Context, system, user string, maxTokens int, o
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+c.APIKey)
+	usage.SetHeaders(ctx, req)
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
 		if ctx.Err() != nil {

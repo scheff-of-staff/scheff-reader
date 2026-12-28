@@ -32,6 +32,7 @@ import (
 	"unicode/utf16"
 
 	"github.com/scheff-of-staff/scheff-reader/internal/store"
+	"github.com/scheff-of-staff/scheff-reader/internal/usage"
 )
 
 // Limits, unchanged from the workflow.
@@ -120,6 +121,7 @@ func (p *Processor) Process(ctx context.Context, msgs ...Message) ([]Result, err
 	if p.Model == nil {
 		return nil, ErrNoModel
 	}
+	ctx = usage.With(ctx, usage.Reading(usage.StageNewsletter))
 	st := p.Store
 	allowRaw, err := st.ReferenceText("newsletter_senders.md")
 	if err != nil {

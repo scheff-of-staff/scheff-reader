@@ -30,6 +30,7 @@ import (
 
 	"github.com/scheff-of-staff/scheff-reader/internal/forager"
 	"github.com/scheff-of-staff/scheff-reader/internal/store"
+	"github.com/scheff-of-staff/scheff-reader/internal/usage"
 )
 
 // Tuning, unchanged from the workflow.
@@ -95,6 +96,8 @@ func (g *Gatherer) Run(ctx context.Context) (store.GatherStats, error) {
 	}
 	iso := now.Format("2006-01-02T15:04:05.000Z")
 	date := iso[:10]
+	// Every call this run makes, its own and forager's, under one session.
+	ctx = usage.With(ctx, usage.Gather(now))
 	errf := func(format string, a ...any) {
 		stats.Errors = append(stats.Errors, sliceUTF16(fmt.Sprintf(format, a...), 240))
 	}
@@ -279,7 +282,7 @@ func (g *Gatherer) classify(ctx context.Context, items []rssItem, interests []st
 			Score    any `json:"score"`
 		} `json:"matches"`
 	}
-	if err := g.Model.JSON(ctx, system, u.String(), 3000, &out); err != nil {
+	if err := g.Model.JSON(usage.WithStage(ctx, usage.StageClassify), system, u.String(), 3000, &out); err != nil {
 		return nil, err
 	}
 	allowed := map[string]bool{}
